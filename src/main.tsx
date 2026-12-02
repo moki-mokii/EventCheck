@@ -1,0 +1,379 @@
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Clarification, Finding, Preview, Report } from '../server/review.ts'
+import type { Field, Settings } from '../server/settings.ts'
+import { evidenceLink, replyTo } from './chat.ts'
+import type { EvidenceLink, Reply } from './chat.ts'
+import './style.css'
+
+type Bootstrap = {
+  configured: boolean, fields: Record<Field, string>, templateVersion: string,
+  exampleSettings: Settings, exampleAnnouncement: string, reports: Report[], active?: string,
+}
+type Message = { question: string, answer: Reply }
+type View = 'draft' | 'report' | 'demo'
+const modeLabel = { your: 'Your Review', sample: 'Sample · Live Check', demo: 'Recorded Demo' }
+const statusClass = { Consistent: 'good', Conflict: 'bad', 'Needs Confirmation': 'pending' }
+const plural = (count: number, unit: string) => count + ' ' + unit + (count === 1 ? '' : 's')
+
+async function request<T>(path: string, input?: object): Promise<T> {
+  const response = await fetch('/api/' + path, input ? {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+  } : undefined)
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error ?? 'The workbench request failed.')
+  return data
+}
+const detail = (error: unknown) => error instanceof Error ? error.message : 'The workbench request failed.'
+
+function FilePicker({ label, accept, disabled, onRead, onError }: {
+  label: string, accept: string, disabled?: boolean, onRead: (text: string) => void, onError: (error: string) => void,
+}) {
+  const picker = useRef<HTMLInputElement>(null)
+  async function read(file?: File) {
+    if (!file || disabled) return
+    if (file.size > 100_000) { onError('Choose a text file under 100 KB.'); return }
+    try { onRead((await file.text()).replace(/^\uFEFF/, '')) } catch (error) { onError(detail(error)) }
+  }
+  return <div className="file-picker" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); void read(event.dataTransfer.files[0]) }}>
+    <input type="file" ref={picker} accept={accept} hidden onChange={event => {
+      void read(event.target.files?.[0]); event.target.value = ''
+    }} />
+    <button className="quiet" type="button" disabled={disabled} onClick={() => picker.current?.click()}>↑ {label}</button>
+  </div>
+}
+
+function Dialog({ title, children, close }: { title: string, children: ReactNode, close: () => void }) {
+  const modal = useRef<HTMLDialogElement>(null)
+  useEffect(() => { modal.current?.showModal() }, [])
+  return <dialog ref={modal} onCancel={event => { event.preventDefault(); close() }} aria-label={title}>
+    <div className="dialog-head"><h2>{title}</h2><button className="quiet close" onClick={close} aria-label="Close dialog">×</button></div>
+    {children}
+  </dialog>
+}
+
+function App() {
+  const [data, setData] = useState<Bootstrap>()
+  const [reports, setReports] = useState<Report[]>([])
+  const [demos, setDemos] = useState<Report[]>([])
+  const [active, setActive] = useState('')
+  const [selected, setSelected] = useState('')
+  const [view, setView] = useState<View>('draft')
+  const [announcement, setAnnouncement] = useState('')
+  const [settings, setSettings] = useState('')
+  const [validation, setValidation] = useState<{ settings?: Settings, error?: string }>({})
+  const [busy, setBusy] = useState('')
+  const [failure, setFailure] = useState('')
+  const [notice, setNotice] = useState('')
+  const [revision, setRevision] = useState<string>()
+  const [evidence, setEvidence] = useState<EvidenceLink>()
+  const [whatIf, setWhatIf] = useState<Preview>()
+  const [clarifying, setClarifying] = useState<Clarification>()
+  const [choice, setChoice] = useState('')
+  const [snoozed, setSnoozed] = useState<Record<string, Clarification[]>>({})
+  const [messages, setMessages] = useState<Record<string, Message[]>>({})
+  const [question, setQuestion] = useState('')
+  const [scope, setScope] = useState('')
+  const chatField = useRef<HTMLInputElement>(null)
+  const chatEnd = useRef<HTMLDivElement>(null)
+  const report = (view === 'demo' ? demos : reports).find(item => item.id === selected)
+  const previous = (view === 'demo' ? demos : reports).find(item => item.id === report?.previousId)
+  const current = reports.find(item => item.id === active)
+  const readOnly = report?.mode === 'demo' || report?.id !== active
+  const selectedEvidence = [...reports, ...demos].find(item => item.id === evidence?.reportId)
+  const evidenceFinding = selectedEvidence?.findings.find(item => item.claim.id === evidence?.findingId)
+  const chat = report ? messages[report.id] ?? [] : []
+
+  useEffect(() => {
+    request<Bootstrap>('bootstrap').then(snapshot => {
+      setData(snapshot); setReports(snapshot.reports); setActive(snapshot.active ?? '')
+    }).catch(error => setFailure(detail(error)))
+  }, [])
+  useEffect(() => {
+    setValidation({})
+    if (!settings.trim()) return
+    let stale = false
+    const timer = setTimeout(() => request<Settings>('validate', { settings }).then(checked => {
+      if (!stale) setValidation({ settings: checked })
+    }).catch(error => { if (!stale) setValidation({ error: detail(error) }) }), 180)
+    return () => { stale = true; clearTimeout(timer) }
+  }, [settings])
+  useEffect(() => { if (chat.length) chatEnd.current?.scrollIntoView({ block: 'nearest' }) }, [chat.length, selected])
+
+  function show(next: View, id = '') {
+    setView(next); setSelected(id); setFailure(''); setNotice(''); setEvidence(undefined)
+    setWhatIf(undefined); setRevision(undefined); setClarifying(undefined); setScope(''); setQuestion('')
+  }
+  function accept(next: Report) {
+    setReports(existing => [...existing, next].slice(-40))
+    setActive(next.id)
+    show('report', next.id)
+  }
+  async function run(sample = false) {
+    setFailure(''); setNotice(''); setBusy(sample ? 'Running live sample…' : 'Checking announcement and settings…')
+    try { accept(await request<Report>('review', { mode: sample ? 'sample' : 'your', announcement, settings })) }
+    catch (error) { setFailure(detail(error)) } finally { setBusy('') }
+  }
+  async function openDemo() {
+    setFailure(''); setBusy('Opening demo…')
+    try {
+      const result = demos.length ? demos : await request<Report[]>('demo')
+      setDemos(result); show('demo', result[0].id)
+    } catch (error) { setFailure(detail(error)) } finally { setBusy('') }
+  }
+  async function recheck(event: FormEvent) {
+    event.preventDefault()
+    if (!report || revision === undefined || !revision.trim()) return
+    let label = 'Revised settings'
+    setFailure(''); setWhatIf(undefined); setBusy(label + ' not checked · showing ' + report.settings.version)
+    try {
+      const next = await request<Settings>('validate', { settings: revision })
+      label = next.version
+      setBusy(label + ' not checked · showing ' + report.settings.version)
+      accept(await request<Report>('revise', { reportId: report.id, settings: revision }))
+    } catch (error) { setFailure(label + ' check failed · showing ' + report.settings.version + '. ' + detail(error)) }
+    finally { setBusy('') }
+  }
+  async function answer(event: FormEvent) {
+    event.preventDefault()
+    if (!report || !clarifying || !choice) return
+    setFailure(''); setBusy('Applying clarification…')
+    try { accept(await request<Report>('clarify', { reportId: report.id, kind: clarifying,
+      value: clarifying === 'freeSources' ? choice === 'yes' : choice })) }
+    catch (error) { setFailure(detail(error)) } finally { setBusy('') }
+  }
+  async function openPreview(id: string) {
+    if (!report) return
+    setFailure('')
+    try { setWhatIf(await request<Preview>('preview', { reportId: report.id, findingId: id })) }
+    catch (error) { setFailure(detail(error)) }
+  }
+  function ask(text: string, target = scope) {
+    if (!report || readOnly || !text.trim()) return
+    const question = text.trim().slice(0, 500)
+    const response = replyTo(question, report, previous, target)
+    setMessages(existing => ({ ...existing, [report.id]: [...(existing[report.id] ?? []), { question, answer: response }].slice(-60) }))
+    setQuestion('')
+  }
+  function openClarification(kind: Clarification) { setChoice(''); setClarifying(kind); setFailure('') }
+  async function copySummary() {
+    if (!report) return
+    const summary = [report.settings.event_id + ' · ' + report.settings.version + ' · Report ' + report.number,
+      report.template, ...report.findings.flatMap(f => [
+        '', f.status + ' · ' + f.title, 'Line ' + f.claim.line + ' · ' + f.claim.quote, f.detail,
+        ...f.fields.map(field => '/' + field + ' = ' + (report.settings[field] ?? '(missing)')), ...(f.math ? [f.math] : []),
+      ]), ...report.gaps.map(gap => 'Coverage: ' + gap)]
+    try { await navigator.clipboard.writeText(summary.join('\n')); setNotice('QA summary copied.') }
+    catch (error) { setFailure(detail(error)) }
+  }
+  function downloadExample() {
+    if (!data) return
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data.exampleSettings, null, 2) + '\n'], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url; link.download = 'eventcheck-settings-v1.json'; link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  const missing = validation.settings && data ? (Object.keys(data.fields) as Field[]).filter(field => validation.settings?.[field] === undefined) : []
+
+  return <>
+    <header className="topbar">
+      <div className="wrap top-inner">
+        <button className="brand" onClick={() => show('draft')} disabled={!!busy}><span className="brand-mark" aria-hidden="true">✓</span>EventCheck</button>
+        <nav aria-label="Workbench">
+          <button className={view === 'draft' ? 'nav-active' : ''} disabled={!!busy} onClick={() => show('draft')}>New review</button>
+          <button className={view === 'report' ? 'nav-active' : ''} disabled={!current || !!busy} onClick={() => show('report', active)}>Reports</button>
+        </nav>
+        <span className="service"><i /> Local workbench</span>
+      </div>
+    </header>
+
+    <main className="wrap">
+      {busy && <div className="banner working" role="status"><span className="spinner" />{busy}</div>}
+      {failure && revision === undefined && clarifying === undefined && <div className="banner error" role="alert">{failure}</div>}
+      {notice && <div className="banner working" role="status">{notice}</div>}
+      {view === 'draft' ? <>
+        <section className="page-heading">
+          <div><h1>Review your event</h1><p>Check what your announcement promises against the settings you plan to release.</p></div>
+          <button className="secondary" disabled={!!busy || !data} onClick={() => void openDemo()}>▷ Open recorded demo</button>
+        </section>
+        {data && !data.configured && <div className="banner warning">Live review is unavailable until you add a DeepSeek API key to the local <code>.env</code> file.</div>}
+        <form onSubmit={event => { event.preventDefault(); void run() }}>
+          <div className="input-grid">
+            <section className="panel input-panel">
+              <div className="panel-heading"><div><h2>Announcement</h2><p>Paste the English text players will see.</p></div>
+                <FilePicker label="Upload TXT" accept=".txt,text/plain" disabled={!!busy} onRead={setAnnouncement} onError={setFailure} /></div>
+              <textarea aria-label="Announcement" className="announcement-input" value={announcement} maxLength={20_000} disabled={!!busy}
+                onChange={event => setAnnouncement(event.target.value)} placeholder="Paste announcement text here…" />
+              <div className="panel-foot"><span>{announcement ? announcement.split(/\r?\n/).length + ' lines' : 'Plain text'}</span>
+                <span>{announcement.length.toLocaleString()} / 20,000</span></div>
+            </section>
+            <section className="panel input-panel">
+              <div className="panel-heading"><div><h2>Event settings</h2><p>Paste JSON or drop a file on Upload JSON.</p></div>
+                <FilePicker label="Upload JSON" accept=".json,application/json" disabled={!!busy} onRead={setSettings} onError={setFailure} /></div>
+              <textarea aria-label="Event settings JSON" className="code-input" value={settings} maxLength={25_000} disabled={!!busy}
+                onChange={event => setSettings(event.target.value)} placeholder={'{\n  "event_id": "starfarer",\n  "version": "v1"\n}'} />
+              <div className="panel-foot"><span>{validation.settings ? validation.settings.event_id + ' · ' + validation.settings.version : '15-field template'}</span>
+                <button className="quiet" type="button" disabled={!data} onClick={downloadExample}>↓ Download Example JSON</button></div>
+              {validation.error && <p className="field-error" role="alert">{validation.error}</p>}
+              {!!missing.length && <p className="field-warning">Checks that require missing fields may need confirmation. {missing.map(field => '/' + field).join(', ')}</p>}
+            </section>
+          </div>
+          <div className="run-bar">
+            <p>Running a live review sends the announcement to DeepSeek. Settings stay on this computer.</p>
+            <div className="actions">
+              <button type="button" className="secondary" disabled={!data?.configured || !!busy} onClick={() => void run(true)}>Run Sample Review</button>
+              <button type="submit" className="primary" disabled={!data?.configured || !announcement.trim() || !validation.settings || !!busy}>Run Review <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </form>
+        {data && <details className="template"><summary>Settings field reference <span>{data.templateVersion}</span></summary>
+          <dl>{(Object.entries(data.fields) as [Field, string][]).map(([field, description]) => <div key={field}><dt>/{field}</dt><dd>{description}</dd></div>)}</dl>
+        </details>}
+      </> : report && <>
+        <section className="page-heading">
+          <div><div className="eyebrow">{modeLabel[report.mode]} <span>·</span> {report.mode === 'demo' ? 'Offline replay' : 'Check complete'}</div>
+            <h1>{report.settings.reward_name ?? report.settings.event_id}</h1>
+            <p>Settings {report.settings.version} · Report {report.number}{readOnly ? ' · Read only' : ''}</p></div>
+          <div className="actions">
+            {!readOnly && <><button className="secondary" onClick={() => void copySummary()} disabled={!!busy}>Copy QA Summary</button>
+              <button className="primary" onClick={() => { setFailure(''); setRevision('') }} disabled={!!busy}>↑ Upload Revised Settings</button></>}
+            {view === 'demo' && <button className="secondary" disabled={!!busy} onClick={() => show('draft')}>← Back to draft</button>}
+          </div>
+        </section>
+        {report.warnings.map(warning => <div key={warning} className="banner warning">{warning}</div>)}
+        <div className="report-toolbar">
+          <div className="stats">{(['Conflict', 'Needs Confirmation', 'Consistent'] as const).map(status => {
+            const count = report.findings.filter(f => f.status === status).length
+            return <span key={status} className={'pill ' + statusClass[status]}>{status === 'Conflict' ? plural(count, 'conflict') :
+              count + (status === 'Consistent' ? ' consistent' : ' awaiting confirmation')}</span>
+          })}</div>
+          <label className="select-label">History<select value={report.id} disabled={!!busy} onChange={event => show(view, event.target.value)}>
+            {(view === 'demo' ? demos : reports).slice().reverse().map(item => <option key={item.id} value={item.id}>
+              {item.settings.version} · Report {item.number} · {item.settings.event_id}
+            </option>)}
+          </select></label>
+        </div>
+        <div className="report-grid">
+          <section aria-label="Review findings">
+            {previous && <div className="change-panel"><strong>{report.findings.filter(f => f.change === 'Resolved').length} resolved · {plural(report.findings.filter(f => f.change === 'New Conflict').length, 'new conflict')}</strong>
+              <small>{plural(report.rechecked, 'check')} rerun · based on {previous.settings.version} · Report {previous.number}</small></div>}
+            {!report.findings.some(f => f.status === 'Conflict') && <div className="banner working">No conflicts found in checked claims.</div>}
+            {report.findings.filter(f => f.status !== 'Consistent' || f.change === 'Resolved').map(f => <article className={'panel finding ' + statusClass[f.status]} key={f.claim.id}>
+              <div className="finding-status"><span className={'pill ' + statusClass[f.status]}>{f.status}</span>{f.change && <span className="tag">{f.change}</span>}</div>
+              <h2>{f.title}</h2>
+              {f.available !== undefined && <div className="numbers">{f.available} available <span>/</span> {f.required} required</div>}
+              <p>{f.detail}</p>
+              <div className="finding-actions">
+                <button className="quiet" onClick={() => setEvidence(evidenceLink(report, f))}>View evidence · Line {f.claim.line}</button>
+                {!readOnly && <button className="quiet" disabled={!!busy} onClick={() => { setScope(f.claim.id); ask('Explain this finding', f.claim.id); chatField.current?.focus() }}>Ask about this finding</button>}
+                {previous && f.change && previous.findings.some(old => old.claim.id === f.claim.id) && <button className="quiet" onClick={() => setEvidence(evidenceLink(previous, previous.findings.find(old => old.claim.id === f.claim.id)!))}>
+                  Evidence in {previous.settings.version}</button>}
+              </div>
+              {!readOnly && f.previewPrice !== undefined && <button className="secondary next-step" disabled={!!busy} onClick={() => void openPreview(f.claim.id)}>Preview Price at {f.previewPrice}</button>}
+              {!readOnly && f.clarification && <button className="secondary next-step" disabled={!!busy} onClick={() => openClarification(f.clarification!)}>
+                {snoozed[report.id]?.includes(f.clarification) ? 'Reopen clarification' : 'Answer clarification'}
+              </button>}
+              {f.related && report.findings.find(item => item.claim.id === f.related) && <button className="secondary next-step"
+                onClick={() => setEvidence(evidenceLink(report, report.findings.find(item => item.claim.id === f.related)!))}>View linked finding</button>}
+              {!readOnly && f.status !== 'Consistent' && !f.clarification && !f.related && f.previewPrice === undefined &&
+                <button className="secondary next-step" disabled={!!busy} onClick={() => { setFailure(''); setRevision('') }}>Upload Revised Settings</button>}
+            </article>)}
+            {!!report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').length && <details className="template consistent">
+              <summary>Consistent findings</summary>{report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').map(f =>
+                <button key={f.claim.id} className="evidence-row" onClick={() => setEvidence(evidenceLink(report, f))}><strong>{f.title}</strong><span>Line {f.claim.line} →</span></button>)}
+            </details>}
+            {!!report.gaps.length && <details className="template coverage" open><summary>Coverage gaps <span>{report.gaps.length}</span></summary>
+              <ul>{report.gaps.map(gap => <li key={gap}>{gap}</li>)}</ul></details>}
+          </section>
+          <aside className="panel chat">
+          <div className="chat-heading"><h2>Ask EventCheck</h2><p>{report.settings.event_id} · {report.settings.version} · Report {report.number}</p></div>
+            {!readOnly && <label className="select-label scope">Scope<select value={scope} disabled={!!busy} onChange={event => setScope(event.target.value)}>
+              <option value="">Entire report</option>{report.findings.map(f => <option key={f.claim.id} value={f.claim.id}>{f.title} · Line {f.claim.line}</option>)}
+            </select></label>}
+            <div className="chat-messages" aria-live="polite">
+              {!!chat.length && chat.map(({ question, answer }, index) => <div key={index} className="chat-turn">
+                <p className="bubble question">{question}</p>
+                <div className="bubble response"><p>{answer.text}</p>
+                  {answer.links?.map(link => <button key={link.reportId + link.findingId} className="text-link" onClick={() => setEvidence(link)}>{link.label} ↗</button>)}
+                  {!readOnly && answer.choices?.map(item => <button key={item.id} className="text-link" disabled={!!busy} onClick={() => { setScope(item.id); ask(question, item.id) }}>{item.label} →</button>)}
+                  {!readOnly && answer.action && <button className="secondary" disabled={!!busy} onClick={() => {
+                    const action = answer.action
+                    if (action?.kind === 'preview') void openPreview(action.id)
+                    if (action?.kind === 'clarify') openClarification(action.id)
+                    if (action?.kind === 'revise') { setFailure(''); setRevision('') }
+                  }}>{answer.action.label}</button>}
+                </div>
+              </div>)}
+              {!chat.length && <p className="chat-empty">{readOnly ? 'No chat messages for this snapshot. Evidence is available in the findings.' : 'Ask about a finding or compare checked versions.'}</p>}
+              <div ref={chatEnd} />
+            </div>
+            {!readOnly && <div className="chat-compose">
+              <div className="quick-actions">{['What still needs attention?', report.findings.some(f => f.available !== undefined) ? 'Where did the token total come from?' : 'Show me the evidence.',
+                ...(previous ? ['What changed?'] : [])].map(text => <button key={text} className="quick-button" disabled={!!busy} onClick={() => ask(text)}>{text}</button>)}</div>
+              <form onSubmit={event => { event.preventDefault(); ask(question) }}>
+                <input ref={chatField} aria-label="Ask about the report" placeholder="Ask about this report…" value={question} maxLength={500} disabled={!!busy}
+                  onChange={event => setQuestion(event.target.value)} />
+                <button className="primary" disabled={!question.trim() || !!busy} aria-label="Send question">↑</button>
+              </form>
+            </div>}
+          </aside>
+        </div>
+      </>}
+    </main>
+    {evidence && selectedEvidence && evidenceFinding && <Dialog title="Finding evidence" close={() => setEvidence(undefined)}>
+      <div className="dialog-body">
+        <p className="eyebrow">{modeLabel[selectedEvidence.mode]} · Settings {selectedEvidence.settings.version} · Report {selectedEvidence.number}</p>
+        <h3>{evidenceFinding.title}</h3><p>{evidenceFinding.detail}</p>
+        <h4>Announcement · Line {evidenceFinding.claim.line}</h4><blockquote>{evidenceFinding.claim.quote}</blockquote>
+        <h4>Settings · {selectedEvidence.template}</h4>
+        <dl className="field-list">{evidenceFinding.fields.map(field => <div key={field}><dt>/{field}</dt><dd>{String(selectedEvidence.settings[field] ?? 'Missing')}</dd></div>)}</dl>
+        {!!evidenceFinding.math && <><h4>Calculation</h4><code>{evidenceFinding.math}</code></>}
+        {((evidenceFinding.fields.includes('timezone') && evidenceFinding.claim.kind !== 'reachability' && selectedEvidence.answers.announcementZone) ||
+          (evidenceFinding.fields.includes('free_sources_complete') && selectedEvidence.answers.freeSources)) && <><h4>Reviewer confirmation</h4>
+          <ul>{Object.entries(selectedEvidence.answers).filter(([kind]) =>
+            kind === 'announcementZone' ? !!evidenceFinding.claim.date : evidenceFinding.claim.kind === 'reachability').map(([kind, value]) =>
+            <li key={kind}>{kind === 'announcementZone' ? 'Announcement time zone' : 'Free sources complete'}: {String(value.value)} · {new Date(value.recordedAt).toLocaleString()}</li>)}</ul></>}
+      </div>
+    </Dialog>}
+    {whatIf && report?.id === whatIf.baseId && <Dialog title="Price preview" close={() => setWhatIf(undefined)}>
+      <div className="dialog-body">
+        <p className="eyebrow">Preview Only · based on {report.settings.version} · Report {report.number}</p>
+        <h3>{whatIf.currentPrice} actual → {whatIf.price} hypothetical</h3>
+        {whatIf.effects.map(({ before, after }) => <div key={before.claim.id} className="preview-effect">
+          <strong>{after.title}</strong><span>{before.status} → {after.status}</span><p>{after.detail}</p>
+          <button className="quiet" onClick={() => { setWhatIf(undefined); setEvidence(evidenceLink(report, before)) }}>View base evidence</button>
+        </div>)}
+        <button className="primary" onClick={() => { setWhatIf(undefined); setFailure(''); setRevision('') }}>Upload Revised Settings</button>
+      </div>
+    </Dialog>}
+    {revision !== undefined && report && <Dialog title="Upload revised settings" close={() => { if (!busy) setRevision(undefined) }}>
+      <form className="dialog-body" onSubmit={recheck}>
+        <p>Submit a JSON revision for <strong>{report.settings.event_id}</strong>. The current report uses settings {report.settings.version}.</p>
+        <FilePicker label="Upload JSON" accept=".json,application/json" disabled={!!busy} onRead={setRevision} onError={setFailure} />
+        <textarea aria-label="Revised settings JSON" className="code-input" placeholder="Paste revised JSON…" value={revision} disabled={!!busy} onChange={event => setRevision(event.target.value)} />
+        {failure && <p className="field-error" role="alert">{failure}</p>}{busy && <p role="status">{busy}</p>}
+        <div className="actions"><button type="button" className="secondary" disabled={!!busy} onClick={() => setRevision(undefined)}>Cancel</button>
+          <button className="primary" disabled={!revision.trim() || !!busy}>Recheck settings</button></div>
+      </form>
+    </Dialog>}
+    {clarifying && report && <Dialog title={clarifying === 'announcementZone' ? 'Announcement time zone' : 'Free token sources'} close={() => { if (!busy) setClarifying(undefined) }}>
+      <form className="dialog-body" onSubmit={answer}>
+        <p>{clarifying === 'announcementZone' ? 'Which time zone does the announcement use? This determines the instant compared with settings.' :
+          'Do the settings list every applicable free source? This determines whether the known shortfall is conclusive.'}</p>
+        <label className="select-label">Your answer<select value={choice} onChange={event => setChoice(event.target.value)}>
+          <option value="">Choose an answer</option>
+          {clarifying === 'announcementZone' ? <><option value="Asia/Hong_Kong">Hong Kong time</option><option value="UTC">UTC</option>
+            {report.settings.timezone && !['Asia/Hong_Kong', 'UTC'].includes(report.settings.timezone) && <option>{report.settings.timezone}</option>}</> :
+            <><option value="yes">Yes, all sources are listed</option><option value="no">No, other sources are available</option></>}
+        </select></label>
+        {failure && <p className="field-error" role="alert">{failure}</p>}
+        <div className="actions"><button type="button" className="secondary" disabled={!!busy} onClick={() => {
+          setSnoozed(existing => ({ ...existing, [report.id]: [...(existing[report.id] ?? []), clarifying] })); setClarifying(undefined); setFailure('')
+        }}>Defer</button><button className="primary" disabled={!choice || !!busy}>Apply Answer and Recheck</button></div>
+      </form>
+    </Dialog>}
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)

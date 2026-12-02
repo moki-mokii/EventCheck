@@ -1,0 +1,439 @@
+[
+  {
+    "id": "25285d1e-7503-46cc-af49-7d8275a45c63",
+    "checkedAt": "2026-12-02T15:39:11.496Z",
+    "number": 1,
+    "announcement": "Event ID: starfarer\nLevel 10 and above can join.\nComplete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.\nThe Starfarer Avatar costs 50 tokens.\nEarn 6 tokens per day.\nEarning starts at 2026-12-01T00:00:00+08:00.\nEarning ends at 2026-12-08T00:00:00+08:00.\nRedemption closes at 2026-12-09T00:00:00+08:00.\nRedeem the Starfarer Avatar once per player.",
+    "settings": {
+      "event_id": "starfarer",
+      "version": "v1",
+      "timezone": "Asia/Hong_Kong",
+      "earn_start": "2026-12-01T00:00:00+08:00",
+      "earn_end_exclusive": "2026-12-08T00:00:00+08:00",
+      "redeem_end_exclusive": "2026-12-09T00:00:00+08:00",
+      "eligible_min_level": 10,
+      "token_id": "star-token",
+      "initial_tokens": 0,
+      "daily_free_tokens": 6,
+      "free_sources_complete": true,
+      "reward_id": "starfarer-avatar",
+      "reward_name": "Starfarer Avatar",
+      "reward_cost": 50,
+      "max_redemptions": 1
+    },
+    "findings": [
+      {
+        "claim": {
+          "id": "3-reachability-0",
+          "kind": "reachability",
+          "line": 3,
+          "quote": "Complete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.",
+          "value": 7,
+          "reward": "Starfarer Avatar"
+        },
+        "status": "Conflict",
+        "title": "8 tokens short",
+        "detail": "Players are 8 tokens short of the Starfarer Avatar.",
+        "fields": [
+          "timezone",
+          "earn_start",
+          "earn_end_exclusive",
+          "redeem_end_exclusive",
+          "eligible_min_level",
+          "token_id",
+          "initial_tokens",
+          "daily_free_tokens",
+          "free_sources_complete",
+          "reward_id",
+          "reward_name",
+          "reward_cost",
+          "max_redemptions"
+        ],
+        "available": 42,
+        "required": 50,
+        "math": "0 + 7 × 6 = 42 · 50 − 42 = 8",
+        "previewPrice": 42
+      },
+      {
+        "claim": {
+          "id": "2-eligibility-0",
+          "kind": "eligibility",
+          "line": 2,
+          "quote": "Level 10 and above can join.",
+          "value": 10,
+          "only": false
+        },
+        "status": "Consistent",
+        "title": "Player eligibility",
+        "detail": "Announcement: level 10 and above. Settings: minimum level 10.",
+        "fields": [
+          "eligible_min_level"
+        ]
+      },
+      {
+        "claim": {
+          "id": "4-reward_cost-0",
+          "kind": "reward_cost",
+          "line": 4,
+          "quote": "The Starfarer Avatar costs 50 tokens.",
+          "reward": "Starfarer Avatar",
+          "value": 50
+        },
+        "status": "Consistent",
+        "title": "Announced redemption price",
+        "detail": "Announcement: 50. Settings: 50.",
+        "fields": [
+          "reward_id",
+          "reward_name",
+          "reward_cost",
+          "token_id"
+        ]
+      },
+      {
+        "claim": {
+          "id": "5-daily_free_tokens-0",
+          "kind": "daily_free_tokens",
+          "line": 5,
+          "quote": "Earn 6 tokens per day.",
+          "value": 6
+        },
+        "status": "Consistent",
+        "title": "Daily token earnings",
+        "detail": "Announcement: 6. Settings: 6.",
+        "fields": [
+          "daily_free_tokens",
+          "token_id"
+        ]
+      },
+      {
+        "claim": {
+          "id": "6-earn_start-0",
+          "kind": "earn_start",
+          "line": 6,
+          "quote": "Earning starts at 2026-12-01T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "01",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Earning start",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "earn_start"
+        ],
+        "math": "2026-11-30T16:00:00.000Z compared with 2026-11-30T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "7-earn_end_exclusive-0",
+          "kind": "earn_end_exclusive",
+          "line": 7,
+          "quote": "Earning ends at 2026-12-08T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "08",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Earning deadline",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "earn_end_exclusive"
+        ],
+        "math": "2026-12-07T16:00:00.000Z compared with 2026-12-07T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "8-redeem_end_exclusive-0",
+          "kind": "redeem_end_exclusive",
+          "line": 8,
+          "quote": "Redemption closes at 2026-12-09T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "09",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Redemption deadline",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "redeem_end_exclusive"
+        ],
+        "math": "2026-12-08T16:00:00.000Z compared with 2026-12-08T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "9-max_redemptions-0",
+          "kind": "max_redemptions",
+          "line": 9,
+          "quote": "Redeem the Starfarer Avatar once per player.",
+          "reward": "Starfarer Avatar",
+          "value": 1
+        },
+        "status": "Consistent",
+        "title": "Redemption limit",
+        "detail": "Announcement: 1. Settings: 1.",
+        "fields": [
+          "reward_id",
+          "reward_name",
+          "max_redemptions"
+        ]
+      }
+    ],
+    "gaps": [],
+    "mode": "demo",
+    "answers": {},
+    "changedFields": [
+      "event_id",
+      "version",
+      "timezone",
+      "earn_start",
+      "earn_end_exclusive",
+      "redeem_end_exclusive",
+      "eligible_min_level",
+      "token_id",
+      "initial_tokens",
+      "daily_free_tokens",
+      "free_sources_complete",
+      "reward_id",
+      "reward_name",
+      "reward_cost",
+      "max_redemptions"
+    ],
+    "warnings": [],
+    "rechecked": 8,
+    "template": "EventCheck Template 1.0"
+  },
+  {
+    "id": "044c7aa3-8886-4696-a04a-99b848ece20b",
+    "previousId": "25285d1e-7503-46cc-af49-7d8275a45c63",
+    "checkedAt": "2026-12-02T15:39:11.497Z",
+    "number": 2,
+    "announcement": "Event ID: starfarer\nLevel 10 and above can join.\nComplete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.\nThe Starfarer Avatar costs 50 tokens.\nEarn 6 tokens per day.\nEarning starts at 2026-12-01T00:00:00+08:00.\nEarning ends at 2026-12-08T00:00:00+08:00.\nRedemption closes at 2026-12-09T00:00:00+08:00.\nRedeem the Starfarer Avatar once per player.",
+    "settings": {
+      "event_id": "starfarer",
+      "version": "v2",
+      "timezone": "Asia/Hong_Kong",
+      "earn_start": "2026-12-01T00:00:00+08:00",
+      "earn_end_exclusive": "2026-12-08T00:00:00+08:00",
+      "redeem_end_exclusive": "2026-12-09T00:00:00+08:00",
+      "eligible_min_level": 10,
+      "token_id": "star-token",
+      "initial_tokens": 0,
+      "daily_free_tokens": 6,
+      "free_sources_complete": true,
+      "reward_id": "starfarer-avatar",
+      "reward_name": "Starfarer Avatar",
+      "reward_cost": 42,
+      "max_redemptions": 1
+    },
+    "findings": [
+      {
+        "claim": {
+          "id": "4-reward_cost-0",
+          "kind": "reward_cost",
+          "line": 4,
+          "quote": "The Starfarer Avatar costs 50 tokens.",
+          "reward": "Starfarer Avatar",
+          "value": 50
+        },
+        "status": "Conflict",
+        "title": "Announced redemption price",
+        "detail": "Announcement: 50. Settings: 42.",
+        "fields": [
+          "reward_id",
+          "reward_name",
+          "reward_cost",
+          "token_id"
+        ],
+        "change": "New Conflict"
+      },
+      {
+        "claim": {
+          "id": "3-reachability-0",
+          "kind": "reachability",
+          "line": 3,
+          "quote": "Complete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.",
+          "value": 7,
+          "reward": "Starfarer Avatar"
+        },
+        "status": "Consistent",
+        "title": "Reward reachability",
+        "detail": "The daily task path supports at least one redemption.",
+        "fields": [
+          "timezone",
+          "earn_start",
+          "earn_end_exclusive",
+          "redeem_end_exclusive",
+          "eligible_min_level",
+          "token_id",
+          "initial_tokens",
+          "daily_free_tokens",
+          "free_sources_complete",
+          "reward_id",
+          "reward_name",
+          "reward_cost",
+          "max_redemptions"
+        ],
+        "available": 42,
+        "required": 42,
+        "math": "0 + 7 × 6 = 42",
+        "change": "Resolved"
+      },
+      {
+        "claim": {
+          "id": "2-eligibility-0",
+          "kind": "eligibility",
+          "line": 2,
+          "quote": "Level 10 and above can join.",
+          "value": 10,
+          "only": false
+        },
+        "status": "Consistent",
+        "title": "Player eligibility",
+        "detail": "Announcement: level 10 and above. Settings: minimum level 10.",
+        "fields": [
+          "eligible_min_level"
+        ]
+      },
+      {
+        "claim": {
+          "id": "5-daily_free_tokens-0",
+          "kind": "daily_free_tokens",
+          "line": 5,
+          "quote": "Earn 6 tokens per day.",
+          "value": 6
+        },
+        "status": "Consistent",
+        "title": "Daily token earnings",
+        "detail": "Announcement: 6. Settings: 6.",
+        "fields": [
+          "daily_free_tokens",
+          "token_id"
+        ]
+      },
+      {
+        "claim": {
+          "id": "6-earn_start-0",
+          "kind": "earn_start",
+          "line": 6,
+          "quote": "Earning starts at 2026-12-01T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "01",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Earning start",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "earn_start"
+        ],
+        "math": "2026-11-30T16:00:00.000Z compared with 2026-11-30T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "7-earn_end_exclusive-0",
+          "kind": "earn_end_exclusive",
+          "line": 7,
+          "quote": "Earning ends at 2026-12-08T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "08",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Earning deadline",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "earn_end_exclusive"
+        ],
+        "math": "2026-12-07T16:00:00.000Z compared with 2026-12-07T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "8-redeem_end_exclusive-0",
+          "kind": "redeem_end_exclusive",
+          "line": 8,
+          "quote": "Redemption closes at 2026-12-09T00:00:00+08:00.",
+          "date": {
+            "year": "2026",
+            "month": "12",
+            "date": "09",
+            "hour": "00",
+            "minute": "00",
+            "second": "00",
+            "zone": "+08:00"
+          }
+        },
+        "status": "Consistent",
+        "title": "Redemption deadline",
+        "detail": "The announcement and settings refer to the same instant.",
+        "fields": [
+          "timezone",
+          "redeem_end_exclusive"
+        ],
+        "math": "2026-12-08T16:00:00.000Z compared with 2026-12-08T16:00:00.000Z"
+      },
+      {
+        "claim": {
+          "id": "9-max_redemptions-0",
+          "kind": "max_redemptions",
+          "line": 9,
+          "quote": "Redeem the Starfarer Avatar once per player.",
+          "reward": "Starfarer Avatar",
+          "value": 1
+        },
+        "status": "Consistent",
+        "title": "Redemption limit",
+        "detail": "Announcement: 1. Settings: 1.",
+        "fields": [
+          "reward_id",
+          "reward_name",
+          "max_redemptions"
+        ]
+      }
+    ],
+    "gaps": [],
+    "mode": "demo",
+    "answers": {},
+    "changedFields": [
+      "version",
+      "reward_cost"
+    ],
+    "warnings": [],
+    "rechecked": 2,
+    "template": "EventCheck Template 1.0"
+  }
+]
