@@ -3,8 +3,9 @@ import type { FormEvent, ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Clarification, Finding, Preview, Report } from '../server/review.ts'
 import type { Field, Settings } from '../server/settings.ts'
-import { earlierFinding, evidenceLink, replyTo } from './chat.ts'
+import { evidenceLink, replyTo } from './chat.ts'
 import type { EvidenceLink, Reply } from './chat.ts'
+import { activityLabel, displayedSetting, earlierFinding, htmlReport, modeLabel, reportFilename, reviewSummary, textReport } from './qa-report.ts'
 import './style.css'
 
 type Bootstrap = {
@@ -13,15 +14,16 @@ type Bootstrap = {
 }
 type Message = { question: string, answer: Reply }
 type View = 'draft' | 'report' | 'demo'
-const modeLabel = { your: 'Your Review', sample: 'Sample · Live Check', local: 'Local Review', demo: 'Recorded Demo' }
 const statusClass = { Consistent: 'good', Conflict: 'bad', 'Needs Confirmation': 'pending' }
 const plural = (count: number, unit: string) => count + ' ' + unit + (count === 1 ? '' : 's')
-function displayedSetting(settings: Settings, field: Field) {
-  if (field === 'redeem_start' && settings[field] === undefined && settings.earn_start)
-    return 'Defaults to /earn_start (' + settings.earn_start + ')'
-  return String(settings[field] ?? 'Missing')
+function downloadFile(content: string, mime: string, name: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-const activityLabel = { live: 'Initial review', local: 'Local rules review', revision: 'Settings recheck', materials: 'Announcement recheck', clarification: 'Clarification recheck' }
 
 async function request<T>(path: string, input?: object): Promise<T> {
   const response = await fetch('/api/' + path, input ? {
@@ -85,11 +87,14 @@ function App() {
   const chatEnd = useRef<HTMLDivElement>(null)
   const report = (view === 'demo' ? demos : reports).find(item => item.id === selected)
   const previous = (view === 'demo' ? demos : reports).find(item => item.id === report?.previousId)
-  const unmatched = previous?.findings.filter(f => report?.unmatchedConflicts?.includes(f.claim.id)) ?? []
+  const summary = report ? reviewSummary(report, previous) : undefined
   const current = reports.find(item => item.id === active)
   const readOnly = report?.mode === 'demo' || report?.id !== active
-  const selectedEvidence = [...reports, ...demos].find(item => item.id === evidence?.reportId)
-  const evidenceFinding = selectedEvidence?.findings.find(item => item.claim.id === evidence?.findingId)
+  const evidenceReport = [...reports, ...demos].find(item => item.id === evidence?.reportId)
+  const retainedEvidence = summary?.earlier.find(item => item.source.id === evidence?.reportId &&
+    item.finding.claim.id === evidence?.findingId)
+  const selectedEvidence = evidenceReport ?? retainedEvidence?.source
+  const evidenceFinding = evidenceReport?.findings.find(item => item.claim.id === evidence?.findingId) ?? retainedEvidence?.finding
   const chat = report ? messages[report.id] ?? [] : []
 
   useEffect(() => {
@@ -171,26 +176,17 @@ function App() {
   }
   async function copySummary() {
     if (!report) return
-    const summary = [report.settings.event_id + ' · ' + report.settings.version + ' · Report ' + report.number,
-      report.template,
-      ...(report.activity ? [activityLabel[report.activity.action] + ' · ' +
-        plural(report.activity.modelRequests, 'model request') + ' · ' + plural(report.rechecked, 'check') + ' run'] : []),
-      ...(unmatched.length && previous ? unmatched.map(f => 'Earlier conflict without a verified match · Report ' +
-        previous.number + ', line ' + f.claim.line + ' · ' + f.claim.quote) : []),
-      ...report.findings.flatMap(f => [
-        '', f.status + ' · ' + f.title, 'Line ' + f.claim.line + ' · ' + f.claim.quote, f.detail,
-        ...(f.condition ? ['Condition on line ' + f.condition.line + ' · ' + f.condition.quote] : []),
-        ...f.fields.map(field => '/' + field + ' = ' + displayedSetting(report.settings, field)), ...(f.math ? [f.math] : []),
-      ]), ...report.gaps.map(gap => 'Coverage: ' + gap)]
-    try { await navigator.clipboard.writeText(summary.join('\n')); setNotice('QA summary copied.') }
+    try { await navigator.clipboard.writeText(textReport(report, previous)); setNotice('QA summary copied.') }
     catch (error) { setFailure(detail(error)) }
   }
+  function downloadReport() {
+    if (!report) return
+    downloadFile(htmlReport(report, previous), 'text/html;charset=utf-8', reportFilename(report))
+  }
+
   function downloadExample() {
     if (!data) return
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data.exampleSettings, null, 2) + '\n'], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url; link.download = 'eventcheck-settings-v1.json'; link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    downloadFile(JSON.stringify(data.exampleSettings, null, 2) + '\n', 'application/json', 'eventcheck-settings-v1.json')
   }
   const missing = validation.settings && data ? (Object.keys(data.fields) as Field[])
     .filter(field => field !== 'redeem_start' && validation.settings?.[field] === undefined) : []
@@ -251,12 +247,13 @@ function App() {
         {data && <details className="template"><summary>Settings field reference <span>{data.templateVersion}</span></summary>
           <dl>{(Object.entries(data.fields) as [Field, string][]).map(([field, description]) => <div key={field}><dt>/{field}</dt><dd>{description}</dd></div>)}</dl>
         </details>}
-      </> : report && <>
+      </> : report && summary && <>
         <section className="page-heading">
           <div><div className="eyebrow">{modeLabel[report.mode]} <span>·</span> {report.mode === 'demo' ? 'Offline replay' : 'Check complete'}</div>
             <h1>{report.settings.reward_name ?? report.settings.event_id}</h1>
             <p>Settings {report.settings.version} · Report {report.number}{readOnly ? ' · Read only' : ''}</p></div>
           <div className="actions">
+            <button className="secondary" onClick={downloadReport} disabled={!!busy}>Download QA Report</button>
             {!readOnly && <><button className="secondary" onClick={() => void copySummary()} disabled={!!busy}>Copy QA Summary</button>
               <button className="secondary" onClick={openRevision} disabled={!!busy}>Revise Announcement</button>
               <button className="primary" onClick={openRevision} disabled={!!busy}>↑ Upload Revised Settings</button></>}
@@ -265,6 +262,9 @@ function App() {
         </section>
         {report.warnings.map(warning => <div key={warning} className="banner warning">{warning}</div>)}
         {report.mode === 'local' && <div className="banner working">Local rules checked supported wording. Review coverage gaps and any extra prerequisites.</div>}
+        <div className={'banner ' + summary.tone} aria-label="Review status">
+          <strong>{summary.label}</strong>{summary.earlier.length ? ' · ' + plural(summary.earlier.length, 'earlier conflict') : ''}
+        </div>
         <div className="report-toolbar">
           <div className="stats">{(['Conflict', 'Needs Confirmation', 'Consistent'] as const).map(status => {
             const count = report.findings.filter(f => f.status === status).length
@@ -282,13 +282,13 @@ function App() {
             {previous && <div className="change-panel"><strong>{report.findings.filter(f => f.change === 'Resolved').length} resolved · {plural(report.findings.filter(f => f.change === 'New Conflict').length, 'new conflict')}</strong>
               {report.announcementChanged && <small>Announcement revised</small>}
               <small>{plural(report.rechecked, 'check')} rerun · based on {previous.settings.version} · Report {previous.number}</small></div>}
-            {!!unmatched.length && previous && <details className="template coverage" open>
-              <summary>Earlier conflicts without a verified match <span>{unmatched.length}</span></summary>
-              {unmatched.map(f => <button key={f.claim.id} className="evidence-row" onClick={() => setEvidence(evidenceLink(previous, f))}>
-                <strong>{f.title}</strong><span>Report {previous.number} · Line {f.claim.line} →</span>
+            {!!summary.earlier.length && <details className="template coverage" open>
+              <summary>Earlier conflicts without a verified match <span>{summary.earlier.length}</span></summary>
+              {summary.earlier.map(({ source, finding }) => <button key={source.id + finding.claim.id} className="evidence-row"
+                onClick={() => setEvidence(evidenceLink(source, finding))}>
+                <strong>{finding.title}</strong><span>Report {source.number} · Line {finding.claim.line} →</span>
               </button>)}
             </details>}
-            {!report.findings.some(f => f.status === 'Conflict') && <div className="banner working">No conflicts found in checked claims.</div>}
             {report.findings.filter(f => f.status !== 'Consistent' || f.change === 'Resolved').map(f => {
               const earlier = earlierFinding(report, previous, f)
               return <article className={'panel finding ' + statusClass[f.status]} key={f.claim.id}>

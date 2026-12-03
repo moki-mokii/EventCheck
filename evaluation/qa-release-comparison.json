@@ -1,0 +1,4907 @@
+{
+  "timestamp": "2026-12-03T15:46:38.379Z",
+  "model": "deepseek-flash",
+  "fixtureSha256": "31dec10b196ff4247f993731f8f0ffa2721110e7390d06e4048f28cd93593f14",
+  "engineSha256": "a7c8dfc3ae54c8800d38a39e66bb909acde092117a0e054080c3fb252342104a",
+  "summary": {
+    "eventcheck": {
+      "fullyMatchedWithEvidence": 28,
+      "correctStatuses": 28,
+      "expectedChecks": 28,
+      "conflictsWithEvidence": 10,
+      "expectedConflicts": 10,
+      "unexpectedConflicts": 0,
+      "prerequisiteChecksWithEvidence": 6,
+      "expectedPrerequisiteChecks": 6,
+      "initialModelRequests": 6,
+      "revisionModelRequests": 0,
+      "errors": 0
+    },
+    "rules-only": {
+      "fullyMatchedWithEvidence": 22,
+      "correctStatuses": 22,
+      "expectedChecks": 28,
+      "conflictsWithEvidence": 10,
+      "expectedConflicts": 10,
+      "unexpectedConflicts": 0,
+      "prerequisiteChecksWithEvidence": 0,
+      "expectedPrerequisiteChecks": 6,
+      "initialModelRequests": 0,
+      "revisionModelRequests": 0,
+      "errors": 0
+    },
+    "prompt-only": {
+      "fullyMatchedWithEvidence": 20,
+      "correctStatuses": 21,
+      "expectedChecks": 28,
+      "conflictsWithEvidence": 9,
+      "expectedConflicts": 10,
+      "unexpectedConflicts": 10,
+      "prerequisiteChecksWithEvidence": 0,
+      "expectedPrerequisiteChecks": 6,
+      "initialModelRequests": 6,
+      "revisionModelRequests": 6,
+      "errors": 0
+    }
+  },
+  "rows": [
+    {
+      "caseId": "P01",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 7684,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 39
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P01",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 7,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 38
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P01",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 35,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 39
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P01",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 38
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P01",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "event_id",
+                "value": "comparison-p01"
+              },
+              {
+                "field": "version",
+                "value": "v1"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 39
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 8519
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Conflict",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P01",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p01",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 38,
+            "required": 38
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Needs Confirmation",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Needs Confirmation",
+            "quote": "Complete the daily tasks for seven days to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              }
+            ],
+            "settingsUtc": "2027-02-21T04:00:00Z"
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 2654
+      },
+      "evaluated": [
+        {
+          "kind": "reachability",
+          "expected": "Consistent",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P02",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 6876,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P02",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 2
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 16,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "max_redemptions",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P02",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P02",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 2
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "max_redemptions",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P02",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "available": 38,
+            "required": 39,
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "announcedUtc": "2027-02-21T04:00:00Z",
+            "settingsUtc": "2027-02-21T04:00:00Z",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 3170
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P02",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p02",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 38,
+        "max_redemptions": 2
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+            "settingsVersion": "v2",
+            "available": 38,
+            "required": 76,
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "reward_cost",
+                "value": 38
+              },
+              {
+                "field": "max_redemptions",
+                "value": 2
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 1998
+      },
+      "evaluated": [
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "max_redemptions",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P03",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 1281,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00.000Z",
+            "settingsUtc": "2027-02-12T16:00:00.000Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00.000Z",
+            "settingsUtc": "2027-02-19T16:00:00.000Z"
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P03",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-14T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-21T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 5,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-14T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00.000Z",
+            "settingsUtc": "2027-02-13T16:00:00.000Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00.000Z",
+            "settingsUtc": "2027-02-20T16:00:00.000Z"
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P03",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 4,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00.000Z",
+            "settingsUtc": "2027-02-12T16:00:00.000Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00.000Z",
+            "settingsUtc": "2027-02-19T16:00:00.000Z"
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P03",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-14T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-21T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 3,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-14T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00.000Z",
+            "settingsUtc": "2027-02-13T16:00:00.000Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00.000Z",
+            "settingsUtc": "2027-02-20T16:00:00.000Z"
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P03",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-12T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "available": 38,
+            "required": 39
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 2409
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P03",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p03",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-14T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-21T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "event_id",
+                "value": "comparison-p03"
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-14T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-13T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "event_id",
+                "value": "comparison-p03"
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              }
+            ],
+            "announcedUtc": "2027-02-19T16:00:00Z",
+            "settingsUtc": "2027-02-20T16:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "earn_days",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-14T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ],
+            "settingsUtc": "2027-02-21T04:00:00Z"
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "initial_tokens",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Needs Confirmation",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              }
+            ]
+          },
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-14T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-21T00:00:00+08:00"
+              }
+            ],
+            "available": 38,
+            "required": 39
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 4567
+      },
+      "evaluated": [
+        {
+          "kind": "earn_start",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "earn_end_exclusive",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 2
+    },
+    {
+      "caseId": "P04",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 1036,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P04",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 15,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 4,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 10,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Conflict",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 15
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Conflict",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 4
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P04",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P04",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 15,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 4,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Conflict",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 15
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Conflict",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 4
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P04",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 5,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v1",
+            "available": 38,
+            "required": 39,
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 5
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 2045
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P04",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p04",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 15,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 4,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Conflict",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 15
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Conflict",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 4
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Each completed daily task awards 5 free tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 4
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ],
+            "available": 31,
+            "required": 39,
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-12T16:00:00Z"
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 1965
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        },
+        {
+          "kind": "daily_free_tokens",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P05",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 1437,
+        "checksRun": 3,
+        "findings": [
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "conditionLine": 2,
+            "conditionQuote": "Entry is reserved for players who completed the prologue."
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ],
+            "conditionLine": 2,
+            "conditionQuote": "Entry is reserved for players who completed the prologue."
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P05",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 9,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "conditionLine": 2,
+            "conditionQuote": "Entry is reserved for players who completed the prologue."
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ],
+            "conditionLine": 2,
+            "conditionQuote": "Entry is reserved for players who completed the prologue."
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P05",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 3,
+        "findings": [
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 45,
+            "required": 39
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P05",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 45,
+            "required": 40
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P05",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Entry is reserved for players who completed the prologue.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 3,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              }
+            ],
+            "available": 45,
+            "required": 39
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 3861
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P05",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p05",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Entry is reserved for players who completed the prologue.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 3,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 3,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ],
+            "available": 45,
+            "required": 40
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "max_redemptions",
+            "status": "Needs Confirmation",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              }
+            ]
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 2627
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": false
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Conflict",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    },
+    {
+      "caseId": "P06",
+      "method": "eventcheck",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 1,
+        "elapsedMs": 1207,
+        "checksRun": 3,
+        "findings": [
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "conditionLine": 3,
+            "conditionQuote": "Redemption is reserved for players who completed Chapter Two."
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P06",
+      "method": "eventcheck",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 9,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "conditionLine": 3,
+            "conditionQuote": "Redemption is reserved for players who completed Chapter Two."
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Needs Confirmation",
+          "evidence": true
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P06",
+      "method": "rules-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 3,
+        "findings": [
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 45,
+            "required": 39
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P06",
+      "method": "rules-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "modelRequests": 0,
+        "elapsedMs": 1,
+        "checksRun": 2,
+        "findings": [
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "redeem_start"
+              },
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              }
+            ],
+            "available": 45,
+            "required": 40
+          },
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              }
+            ]
+          }
+        ]
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P06",
+      "method": "prompt-only",
+      "phase": "before",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v1",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 39,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "event_id",
+                "value": "comparison-p06"
+              },
+              {
+                "field": "version",
+                "value": "v1"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 2,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              }
+            ],
+            "available": 45,
+            "required": 39
+          },
+          {
+            "line": 3,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Redemption is reserved for players who completed Chapter Two.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "event_id",
+                "value": "comparison-p06"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_cost",
+                "value": 39
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v1",
+            "fields": [
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              }
+            ],
+            "settingsUtc": "2027-02-21T04:00:00Z"
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 3615
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Consistent",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 0
+    },
+    {
+      "caseId": "P06",
+      "method": "prompt-only",
+      "phase": "after",
+      "settings": {
+        "event_id": "comparison-p06",
+        "version": "v2",
+        "timezone": "Asia/Hong_Kong",
+        "earn_start": "2027-02-13T00:00:00+08:00",
+        "earn_end_exclusive": "2027-02-20T00:00:00+08:00",
+        "redeem_end_exclusive": "2027-02-21T12:00:00+08:00",
+        "eligible_min_level": 10,
+        "token_id": "glow-token",
+        "initial_tokens": 3,
+        "daily_free_tokens": 6,
+        "free_sources_complete": true,
+        "reward_id": "aurora-crest",
+        "reward_name": "Aurora Crest",
+        "reward_cost": 40,
+        "max_redemptions": 1
+      },
+      "run": {
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Level 10 and above can join.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 2,
+            "kind": "earn_days",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "earn_start",
+                "value": "2027-02-13T00:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              },
+              {
+                "field": "timezone",
+                "value": "Asia/Hong_Kong"
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              }
+            ],
+            "announcedUtc": "2027-02-12T16:00:00Z",
+            "settingsUtc": "2027-02-19T16:00:00Z"
+          },
+          {
+            "line": 2,
+            "kind": "reachability",
+            "status": "Conflict",
+            "quote": "Finish all seven daily missions to claim the Aurora Crest for free.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "initial_tokens",
+                "value": 3
+              },
+              {
+                "field": "daily_free_tokens",
+                "value": 6
+              },
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "free_sources_complete",
+                "value": true
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              }
+            ],
+            "available": 45,
+            "required": 40
+          },
+          {
+            "line": 3,
+            "kind": "eligibility",
+            "status": "Needs Confirmation",
+            "quote": "Redemption is reserved for players who completed Chapter Two.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "eligible_min_level",
+                "value": 10
+              },
+              {
+                "field": "version",
+                "value": "v2"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "reward_cost",
+                "value": 40
+              },
+              {
+                "field": "reward_name",
+                "value": "Aurora Crest"
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              },
+              {
+                "field": "token_id",
+                "value": "glow-token"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "max_redemptions",
+            "status": "Needs Confirmation",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "max_redemptions",
+                "value": 1
+              },
+              {
+                "field": "reward_id",
+                "value": "aurora-crest"
+              }
+            ]
+          },
+          {
+            "line": 4,
+            "kind": "redeem_end_exclusive",
+            "status": "Needs Confirmation",
+            "quote": "The Aurora Crest costs 39 tokens.",
+            "settingsVersion": "v2",
+            "fields": [
+              {
+                "field": "redeem_end_exclusive",
+                "value": "2027-02-21T12:00:00+08:00"
+              },
+              {
+                "field": "earn_end_exclusive",
+                "value": "2027-02-20T00:00:00+08:00"
+              }
+            ],
+            "settingsUtc": "2027-02-21T04:00:00Z"
+          }
+        ],
+        "modelRequests": 1,
+        "elapsedMs": 4238
+      },
+      "evaluated": [
+        {
+          "kind": "eligibility",
+          "expected": "Consistent",
+          "actual": "Consistent",
+          "evidence": true
+        },
+        {
+          "kind": "reachability",
+          "expected": "Needs Confirmation",
+          "actual": "Conflict",
+          "evidence": false
+        },
+        {
+          "kind": "reward_cost",
+          "expected": "Conflict",
+          "actual": "Conflict",
+          "evidence": true
+        }
+      ],
+      "falseConflicts": 1
+    }
+  ]
+}

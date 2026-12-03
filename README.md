@@ -4,6 +4,8 @@ EventCheck is a local pre-release workbench for game operations and QA. It check
 
 [中文使用教程](examples/README.md) · [Uploadable examples](examples/)
 
+[QA report walkthrough and HTML examples](examples/qa-workflow.md)
+
 [Paired architecture comparison](evaluation/README.md#six-paired-workflows-for-the-course-demo)
 
 ## Run locally
@@ -34,6 +36,7 @@ The server reads the key and sends only the line-numbered announcement and extra
 4. In the downloaded JSON, set `version` to `"v2"` and `reward_cost` to `42`. Select **Upload Revised Settings** and submit the file. The recheck resolves the reachability conflict and opens the advertised-price conflict. Ask **What changed?** to open the evidence for both versions.
 5. Use **History** to open older evidence, or **Copy QA Summary** from the current report. Use **Open recorded demo** from the start screen to replay the captured synthetic v1/v2 reports offline.
 6. If the announcement itself changed, choose **Revise Announcement** in the current report. Upload or paste the new text and optionally include revised settings in the same dialog. A blank input reuses that material from the current report. Changed text is extracted again in a live review. Unmatched earlier conflicts retain links to their original evidence.
+7. **Download QA Report** saves the selected formal snapshot as a self-contained HTML file. It includes any preceding evidence used in the comparison, reviewer confirmations, calculations and coverage gaps. Open it directly in a browser while offline. An earlier conflict remains visible across rechecks until the same claim is verified again.
 
 ## Supported checks
 

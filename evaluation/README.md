@@ -41,7 +41,7 @@ A full match requires each pre-specified check to agree with the finding's categ
 - Night Market [cases](expanded-cases.json), [baseline](expanded-baseline.json) and [retest](expanded-retest.json)
 - Coral Voyage [cases](holdout-cases.json) and [live results](holdout-results.json)
 - Original Aurora Crest [regression results on the updated engine](original-regression.json)
-- [Uploadable end-to-end examples](../examples/README.md#5-用两种不同的活动练习)
+- [Uploadable end-to-end examples](../examples/README.md#5-更多活动示例)
 
 ```powershell
 pnpm.cmd evaluate tmp/expanded.json evaluation/expanded-cases.json
@@ -70,8 +70,14 @@ The [schedule fixtures](schedule-cases.json) cover three-day and fourteen-day ev
 
 The updated engine matched 16/16 scheduled checks across 10 cases. All 41 earlier synthetic cases also matched their pre-specified checks. The [new schedule records](schedule-results.json) contain the observed findings, and the [full regression summary](development-regression.json) records the four suites and their fingerprints.
 
-In the browser, the [Ember Sprint upload files](../examples/README.md#5-用两种不同的活动练习) were exercised in live and offline mode. Both runs retained the active report after a mismatched event ID, then accepted a joint settings and announcement revision and an announcement-only revision. Evidence navigation still opened the old quotation after its line number moved. The offline run used neither a configured key nor an outbound connection.
+In the browser, the [Ember Sprint upload files](../examples/README.md#5-更多活动示例) were exercised in live and offline mode. Both runs retained the active report after a mismatched event ID, then accepted a joint settings and announcement revision and an announcement-only revision. Evidence navigation still opened the old quotation after its line number moved. The offline run used neither a configured key nor an outbound connection.
 
 ```powershell
 pnpm.cmd evaluate tmp/schedules.json evaluation/schedule-cases.json
 ```
+
+## QA handoff verification
+
+The browser test opened the downloaded HTML after the EventCheck server was stopped and external requests were blocked. It retained the validated v1 values, excluded the price preview, and linked the earlier conflict to its original quotation and settings after two more reviews.
+
+The [QA build regression summary](qa-release-regression.json) contains the four live suites. The new run reproduced all 65 expected checks across 51 synthetic cases. In the [repeat of the six-pair comparison](qa-release-comparison.json), EventCheck, rules alone and the QA prompt matched 28, 22 and 20 of 28 expected checks with evidence respectively. EventCheck and rules alone evidenced 10 of 10 annotated conflicts, and the prompted control evidenced 9. EventCheck used zero model requests across the six revisions. This is a repeat of the same synthetic benchmark with the current build. Reviewer time and real-team use still need field data.

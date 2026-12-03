@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>EventCheck QA Report · Starfarer Avatar</title>
+<style>
+body{margin:0;background:#f1f5f1;color:#20342b;font:16px/1.55 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:32px 20px 56px}
+header,article,section{background:#fff;border:1px solid #d5e0d8;border-radius:10px;padding:18px 22px;margin-bottom:14px}
+section>article{padding:13px 16px;margin:12px 0}h1,h2,h3,h4,p{margin:.3em 0 .6em}
+h1{font-size:clamp(24px,5vw,42px)}h2{font-size:22px}h3{font-size:19px}h4{font-size:16px}
+.meta{color:#425a4f;font-size:.9em}.state{display:inline-block;padding:3px 9px;border-radius:6px;font-weight:700}
+.error{background:#fae8e0;color:#793335}.warning{background:#fbefcf;color:#69491b}.working{background:#e1f2e8;color:#1c573b}
+blockquote{margin:7px 0 12px;padding:7px 12px;border-left:3px solid #789486;background:#eff5ef;white-space:pre-wrap}
+dl>div{display:flex;gap:12px;border-bottom:1px solid #e2ebe4;padding:4px 0}dt{font-family:monospace;width:42%}dd{flex:1;min-width:0;margin:0}
+dt,blockquote,dd,.meta{overflow-wrap:anywhere}@media print{main{padding:0}article{break-inside:avoid}body{background:#fff}}
+</style></head>
+<body><main>
+<header><p class="meta">EventCheck QA Report · Local Review</p><h1>Starfarer Avatar</h1>
+<p>starfarer · Settings v2 · Report 2</p>
+<p class="meta">EventCheck Template 1.1 · 2026-12-03T16:24:46.793Z · Snapshot b704664e-1de2-42b7-a079-89841996f7b4</p>
+<p class="state error">Conflicts found</p>
+<p>1 current conflicts · 0 awaiting confirmation · 7 consistent · 0 coverage gaps
+</p>
+<p class="meta">Settings recheck · 0 model requests · 2 of 8 checks run · 0.00 s</p></header>
+
+
+<section><h2>Revision context</h2><p>Compared with report 1, settings v1.</p>
+
+  <dl><div><dt>/version</dt>
+    <dd>v1 → v2</dd></div><div><dt>/reward_cost</dt>
+    <dd>50 → 42</dd></div></dl></section>
+<section><h2>Findings</h2><article><p class="state error">Conflict
+       · New Conflict</p>
+      <h3>Announced redemption price</h3><p>Announcement: 50. Settings: 42.</p><p class="meta">Report 2 · Settings v2 · Line 4</p>
+    <blockquote>The Starfarer Avatar costs 50 tokens.</blockquote>
+
+    <dl><div><dt>/reward_id</dt><dd>starfarer-avatar</dd></div><div><dt>/reward_name</dt><dd>Starfarer Avatar</dd></div><div><dt>/reward_cost</dt><dd>42</dd></div><div><dt>/token_id</dt><dd>star-token</dd></div></dl>
+
+      <h4>Previous evidence</h4><p class="meta">Report 1 · Settings v1 · Line 4</p>
+    <blockquote>The Starfarer Avatar costs 50 tokens.</blockquote>
+
+    <dl><div><dt>/reward_id</dt><dd>starfarer-avatar</dd></div><div><dt>/reward_name</dt><dd>Starfarer Avatar</dd></div><div><dt>/reward_cost</dt><dd>50</dd></div><div><dt>/token_id</dt><dd>star-token</dd></div></dl>
+    </article><article><p class="state working">Consistent
+       · Resolved</p>
+      <h3>Reward reachability</h3><p>The daily task path supports at least one redemption.</p><p class="meta">Report 2 · Settings v2 · Line 3</p>
+    <blockquote>Complete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.</blockquote>
+
+    <dl><div><dt>/timezone</dt><dd>Asia/Hong_Kong</dd></div><div><dt>/earn_start</dt><dd>2026-12-01T00:00:00+08:00</dd></div><div><dt>/earn_end_exclusive</dt><dd>2026-12-08T00:00:00+08:00</dd></div><div><dt>/redeem_start</dt><dd>Defaults to /earn_start (2026-12-01T00:00:00+08:00)</dd></div><div><dt>/redeem_end_exclusive</dt><dd>2026-12-09T00:00:00+08:00</dd></div><div><dt>/eligible_min_level</dt><dd>10</dd></div><div><dt>/token_id</dt><dd>star-token</dd></div><div><dt>/initial_tokens</dt><dd>0</dd></div><div><dt>/daily_free_tokens</dt><dd>6</dd></div><div><dt>/free_sources_complete</dt><dd>true</dd></div><div><dt>/reward_id</dt><dd>starfarer-avatar</dd></div><div><dt>/reward_name</dt><dd>Starfarer Avatar</dd></div><div><dt>/reward_cost</dt><dd>42</dd></div><div><dt>/max_redemptions</dt><dd>1</dd></div></dl>
+    <p><strong>Calculation</strong> · <code>0 + 7 × 6 = 42</code></p>
+      <h4>Previous evidence</h4><p class="meta">Report 1 · Settings v1 · Line 3</p>
+    <blockquote>Complete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.</blockquote>
+
+    <dl><div><dt>/timezone</dt><dd>Asia/Hong_Kong</dd></div><div><dt>/earn_start</dt><dd>2026-12-01T00:00:00+08:00</dd></div><div><dt>/earn_end_exclusive</dt><dd>2026-12-08T00:00:00+08:00</dd></div><div><dt>/redeem_start</dt><dd>Defaults to /earn_start (2026-12-01T00:00:00+08:00)</dd></div><div><dt>/redeem_end_exclusive</dt><dd>2026-12-09T00:00:00+08:00</dd></div><div><dt>/eligible_min_level</dt><dd>10</dd></div><div><dt>/token_id</dt><dd>star-token</dd></div><div><dt>/initial_tokens</dt><dd>0</dd></div><div><dt>/daily_free_tokens</dt><dd>6</dd></div><div><dt>/free_sources_complete</dt><dd>true</dd></div><div><dt>/reward_id</dt><dd>starfarer-avatar</dd></div><div><dt>/reward_name</dt><dd>Starfarer Avatar</dd></div><div><dt>/reward_cost</dt><dd>50</dd></div><div><dt>/max_redemptions</dt><dd>1</dd></div></dl>
+    <p><strong>Calculation</strong> · <code>0 + 7 × 6 = 42 · 50 − 42 = 8</code></p></article><article><p class="state working">Consistent
+      </p>
+      <h3>Player eligibility</h3><p>Announcement: level 10 and above. Settings: minimum level 10.</p><p class="meta">Report 2 · Settings v2 · Line 2</p>
+    <blockquote>Level 10 and above can join.</blockquote>
+
+    <dl><div><dt>/eligible_min_level</dt><dd>10</dd></div></dl>
+
+      </article><article><p class="state working">Consistent
+      </p>
+      <h3>Daily token earnings</h3><p>Announcement: 6. Settings: 6.</p><p class="meta">Report 2 · Settings v2 · Line 5</p>
+    <blockquote>Earn 6 tokens per day.</blockquote>
+
+    <dl><div><dt>/daily_free_tokens</dt><dd>6</dd></div><div><dt>/token_id</dt><dd>star-token</dd></div></dl>
+
+      </article><article><p class="state working">Consistent
+      </p>
+      <h3>Earning start</h3><p>The announcement and settings refer to the same instant.</p><p class="meta">Report 2 · Settings v2 · Line 6</p>
+    <blockquote>Earning starts at 2026-12-01T00:00:00+08:00.</blockquote>
+
+    <dl><div><dt>/timezone</dt><dd>Asia/Hong_Kong</dd></div><div><dt>/earn_start</dt><dd>2026-12-01T00:00:00+08:00</dd></div></dl>
+    <p><strong>Calculation</strong> · <code>2026-11-30T16:00:00.000Z compared with 2026-11-30T16:00:00.000Z</code></p>
+      </article><article><p class="state working">Consistent
+      </p>
+      <h3>Earning deadline</h3><p>The announcement and settings refer to the same instant.</p><p class="meta">Report 2 · Settings v2 · Line 7</p>
+    <blockquote>Earning ends at 2026-12-08T00:00:00+08:00.</blockquote>
+
+    <dl><div><dt>/timezone</dt><dd>Asia/Hong_Kong</dd></div><div><dt>/earn_end_exclusive</dt><dd>2026-12-08T00:00:00+08:00</dd></div></dl>
+    <p><strong>Calculation</strong> · <code>2026-12-07T16:00:00.000Z compared with 2026-12-07T16:00:00.000Z</code></p>
+      </article><article><p class="state working">Consistent
+      </p>
+      <h3>Redemption deadline</h3><p>The announcement and settings refer to the same instant.</p><p class="meta">Report 2 · Settings v2 · Line 8</p>
+    <blockquote>Redemption closes at 2026-12-09T00:00:00+08:00.</blockquote>
+
+    <dl><div><dt>/timezone</dt><dd>Asia/Hong_Kong</dd></div><div><dt>/redeem_end_exclusive</dt><dd>2026-12-09T00:00:00+08:00</dd></div></dl>
+    <p><strong>Calculation</strong> · <code>2026-12-08T16:00:00.000Z compared with 2026-12-08T16:00:00.000Z</code></p>
+      </article><article><p class="state working">Consistent
+      </p>
+      <h3>Redemption limit</h3><p>Announcement: 1. Settings: 1.</p><p class="meta">Report 2 · Settings v2 · Line 9</p>
+    <blockquote>Redeem the Starfarer Avatar once per player.</blockquote>
+
+    <dl><div><dt>/reward_id</dt><dd>starfarer-avatar</dd></div><div><dt>/reward_name</dt><dd>Starfarer Avatar</dd></div><div><dt>/max_redemptions</dt><dd>1</dd></div></dl>
+
+      </article></section>
+
+
+</main></body></html>

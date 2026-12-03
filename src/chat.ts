@@ -1,4 +1,5 @@
 import type { Clarification, Finding, Report } from '../server/review.ts'
+import { earlierFinding, getEarlierConflicts } from './qa-report.ts'
 
 export type EvidenceLink = { reportId: string, findingId: string, label: string }
 export type Reply = {
@@ -7,13 +8,8 @@ export type Reply = {
     { kind: 'clarify', id: Clarification, label: string } | { kind: 'revise', label: string },
 }
 
-export function evidenceLink(report: Report, finding: Finding, label?: string): EvidenceLink {
+export function evidenceLink(report: Pick<Report, 'id'>, finding: Finding, label?: string): EvidenceLink {
   return { reportId: report.id, findingId: finding.claim.id, label: label ?? finding.title }
-}
-
-export function earlierFinding(report: Report, previous: Report | undefined, finding: Finding) {
-  const id = report.announcementChanged ? finding.previousClaimId : finding.claim.id
-  return previous?.findings.find(item => item.claim.id === id)
 }
 
 export function replyTo(question: string, report: Report, previous: Report | undefined, scope: string): Reply {
@@ -28,7 +24,7 @@ export function replyTo(question: string, report: Report, previous: Report | und
       return { text: 'You are viewing ' + report.settings.version + '. Select a checked report for ' + target + ' to see its changes.' }
     if (!previous) return { text: report.settings.version + ' has no preceding report in this review.' }
     const changed = report.findings.filter(f => f.change === 'Resolved' || f.change === 'New Conflict')
-    const unmatched = previous.findings.filter(f => report.unmatchedConflicts?.includes(f.claim.id))
+    const unmatched = getEarlierConflicts(report, previous)
     return {
       text: (report.announcementChanged ? 'The announcement was rechecked with new text. ' : '') +
         (report.changedFields.length ? 'Changed fields: ' + report.changedFields.map(field => '/' + field).join(', ') + '. ' : 'Settings fields are unchanged. ') +
@@ -38,15 +34,23 @@ export function replyTo(question: string, report: Report, previous: Report | und
         const old = earlierFinding(report, previous, f)
         return [...(old ? [evidenceLink(previous, old, previous.settings.version + ' · ' + old.title)] : []),
           evidenceLink(report, f, report.settings.version + ' · ' + f.title)]
-      }), ...unmatched.map(f => evidenceLink(previous, f, 'Earlier conflict · ' + f.title))],
+      }), ...unmatched.map(({ source, finding }) => evidenceLink(source, finding, 'Earlier conflict · ' + finding.title))],
     }
   }
   if (/\b(attention|still open|open items|unresolved|any conflicts|what.*(?:fix|review)|remaining)\b/.test(q) && !/\b(would|price|cost)\b/.test(q)) {
     const pending = findings.filter(f => f.status !== 'Consistent')
-    return pending.length ? {
-      text: pending.map(f => f.status + ' — ' + f.title + '. ' + f.detail).join(' '),
-      links: pending.map(f => evidenceLink(report, f)),
-    } : { text: 'No conflicts or pending confirmations in the selected checks.' + (report.gaps.length ? ' Review the reported coverage gaps.' : '') }
+    const unmatched = scope ? [] : getEarlierConflicts(report, previous)
+    const notices = [
+      ...pending.map(f => f.status + ' — ' + f.title + '. ' + f.detail),
+      ...unmatched.map(({ source, finding }) => 'Earlier conflict in report ' + source.number + ' — ' + finding.title + '.'),
+      ...(report.gaps.length ? ['Review the reported coverage gaps.'] : []),
+      ...(!scope ? report.warnings : []),
+    ]
+    return {
+      text: notices.join(' ') || 'No conflicts or pending confirmations in the selected checks.',
+      links: [...pending.map(f => evidenceLink(report, f)),
+        ...unmatched.map(({ source, finding }) => evidenceLink(source, finding, 'Earlier conflict · ' + finding.title))],
+    }
   }
   if (/\b(hong kong time|hkt|utc|time ?zone|free sources|other free|only free)\b/.test(q) && !/\b(show|why|evidence)\b/.test(q)) {
     const kind = /time|hkt|utc/.test(q) ? 'announcementZone' : 'freeSources'

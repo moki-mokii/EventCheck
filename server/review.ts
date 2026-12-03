@@ -25,7 +25,10 @@ export type Report = {
   activity?: ReviewActivity,
   announcementChanged?: boolean,
   unmatchedConflicts?: string[],
+  earlierConflicts?: EarlierConflict[],
 }
+export type EvidenceSource = Pick<Report, 'id' | 'number' | 'checkedAt' | 'mode' | 'settings' | 'answers' | 'template'>
+export type EarlierConflict = { source: EvidenceSource, finding: Finding }
 export type Preview = { baseId: string, currentPrice: number, price: number, effects: { before: Finding, after: Finding }[] }
 
 const dependencies: Record<Kind, Field[]> = {
@@ -69,6 +72,10 @@ function uniqueByKey<T>(items: Iterable<T>, key: (item: T) => string) {
   return index
 }
 
+function claimEvidenceKey(claim: Claim) {
+  return JSON.stringify([claim.kind, claim.quote])
+}
+
 function matchPreviousFindings(previous: Report, current: Claim[], settings: Settings) {
   const matched = new Map<string, Finding>()
   const remainingOld = new Map(previous.findings.map(finding => [finding.claim.id, finding]))
@@ -84,14 +91,24 @@ function matchPreviousFindings(previous: Report, current: Claim[], settings: Set
       remainingNew.delete(claim.id)
     }
   }
-  matchUnique(claim => JSON.stringify([claim.kind, claim.quote]))
+  matchUnique(claimEvidenceKey)
   matchUnique((claim, inputs) => JSON.stringify([
     claim.kind, claim.reward ? normalizeName(claim.reward) : undefined,
     claim.currency ? normalizeName(inputs.token_id && matchesToken(claim.currency, inputs.token_id) ? inputs.token_id : claim.currency) : undefined,
   ]))
-  return {
-    matched, unmatchedConflicts: [...remainingOld.values()].filter(f => f.status === 'Conflict').map(f => f.claim.id),
-  }
+  const verifiedQuotes = new Set(current.map(claimEvidenceKey))
+  return { matched, unmatchedConflicts: [...remainingOld.values()]
+    .filter(f => f.status === 'Conflict' && !verifiedQuotes.has(claimEvidenceKey(f.claim))).map(f => f.claim.id) }
+}
+
+function carryEarlierConflicts(previous: Report, findings: Finding[], unmatched: string[]): EarlierConflict[] {
+  const currentClaims = new Set(findings.map(f => claimEvidenceKey(f.claim)))
+  const earlier = (previous.earlierConflicts ?? [])
+    .filter(item => !currentClaims.has(claimEvidenceKey(item.finding.claim)))
+  if (!unmatched.length) return earlier
+  const { id, number, checkedAt, mode, settings, answers, template } = previous
+  const source = { id, number, checkedAt, mode, settings, answers, template }
+  return [...earlier, ...previous.findings.filter(finding => unmatched.includes(finding.claim.id)).map(finding => ({ source, finding }))]
 }
 
 function announcedInstant(date: NonNullable<Claim['date']>, zone: string, expected: number): number | undefined {
@@ -253,9 +270,11 @@ export function createReport(input: {
   })
   const warnings = previous && previous.settings.version === settings.version && changedFields.length
     ? ['Settings changed while retaining revision ' + settings.version + '. Verify the source version.'] : []
+  const earlierConflicts = previous ? carryEarlierConflicts(previous, findings, comparison?.unmatchedConflicts ?? []) : []
   return { id: randomUUID(), previousId: previous?.id, checkedAt: new Date().toISOString(), number: input.number ?? (previous?.number ?? 0) + 1,
     announcement, settings, findings, gaps: extraction.gaps, mode, answers, changedFields, warnings, rechecked, template: templateVersion,
-    conditions: extraction.conditions, announcementChanged: comparison ? true : undefined, unmatchedConflicts: comparison?.unmatchedConflicts }
+    conditions: extraction.conditions, announcementChanged: comparison ? true : undefined, unmatchedConflicts: comparison?.unmatchedConflicts,
+    earlierConflicts: earlierConflicts.length ? earlierConflicts : undefined }
 }
 
 function continueReview(previous: Report, settings: Settings, answers: Answers, number?: number) {
