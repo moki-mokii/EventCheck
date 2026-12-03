@@ -1,0 +1,9 @@
+Event ID: starfarer
+Level 10 and above can join.
+Complete the daily tasks on all seven event days to redeem the Starfarer Avatar for free.
+The Starfarer Avatar costs 50 tokens.
+Earn 6 tokens per day.
+Earning starts at 2026-12-01T00:00:00+08:00.
+Earning ends at 2026-12-08T00:00:00+08:00.
+Redemption closes at 2026-12-09T00:00:00+08:00.
+Redeem the Starfarer Avatar once per player.

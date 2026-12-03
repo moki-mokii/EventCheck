@@ -162,6 +162,7 @@ function App() {
     const summary = [report.settings.event_id + ' · ' + report.settings.version + ' · Report ' + report.number,
       report.template, ...report.findings.flatMap(f => [
         '', f.status + ' · ' + f.title, 'Line ' + f.claim.line + ' · ' + f.claim.quote, f.detail,
+        ...(f.condition ? ['Condition on line ' + f.condition.line + ' · ' + f.condition.quote] : []),
         ...f.fields.map(field => '/' + field + ' = ' + (report.settings[field] ?? '(missing)')), ...(f.math ? [f.math] : []),
       ]), ...report.gaps.map(gap => 'Coverage: ' + gap)]
     try { await navigator.clipboard.writeText(summary.join('\n')); setNotice('QA summary copied.') }
@@ -276,7 +277,7 @@ function App() {
               </button>}
               {f.related && report.findings.find(item => item.claim.id === f.related) && <button className="secondary next-step"
                 onClick={() => setEvidence(evidenceLink(report, report.findings.find(item => item.claim.id === f.related)!))}>View linked finding</button>}
-              {!readOnly && f.status !== 'Consistent' && !f.clarification && !f.related && f.previewPrice === undefined &&
+              {!readOnly && f.status !== 'Consistent' && !f.clarification && !f.related && !f.condition && f.previewPrice === undefined &&
                 <button className="secondary next-step" disabled={!!busy} onClick={() => { setFailure(''); setRevision('') }}>Upload Revised Settings</button>}
             </article>)}
             {!!report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').length && <details className="template consistent">
@@ -326,6 +327,8 @@ function App() {
         <p className="eyebrow">{modeLabel[selectedEvidence.mode]} · Settings {selectedEvidence.settings.version} · Report {selectedEvidence.number}</p>
         <h3>{evidenceFinding.title}</h3><p>{evidenceFinding.detail}</p>
         <h4>Announcement · Line {evidenceFinding.claim.line}</h4><blockquote>{evidenceFinding.claim.quote}</blockquote>
+        {evidenceFinding.condition && <><h4>Unverified condition · Line {evidenceFinding.condition.line}</h4>
+          <blockquote>{evidenceFinding.condition.quote}</blockquote></>}
         <h4>Settings · {selectedEvidence.template}</h4>
         <dl className="field-list">{evidenceFinding.fields.map(field => <div key={field}><dt>/{field}</dt><dd>{String(selectedEvidence.settings[field] ?? 'Missing')}</dd></div>)}</dl>
         {!!evidenceFinding.math && <><h4>Calculation</h4><code>{evidenceFinding.math}</code></>}

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { Claim, Extraction, Kind } from './claims.ts'
+import type { Claim, Extraction, Kind, SourceQuote } from './claims.ts'
 import { fields, localInstant, localTime, matchEvent, readSettings, ReviewError, templateVersion, validZone } from './settings.ts'
 import type { Settings, Field } from './settings.ts'
 
@@ -10,13 +10,14 @@ export type Answers = Partial<Record<Clarification, Answer>>
 export type Finding = {
   claim: Claim, status: Status, title: string, detail: string, fields: Field[],
   math?: string, available?: number, required?: number, previewPrice?: number,
-  clarification?: Clarification, related?: string, change?: 'Resolved' | 'Still Open' | 'New Conflict',
+  clarification?: Clarification, related?: string, condition?: SourceQuote, change?: 'Resolved' | 'Still Open' | 'New Conflict',
 }
 export type Mode = 'your' | 'sample' | 'demo'
 export type Report = {
   id: string, previousId?: string, number: number, checkedAt: string, mode: Mode,
   announcement: string, settings: Settings, findings: Finding[], gaps: string[],
   answers: Answers, changedFields: Field[], warnings: string[], rechecked: number, template: string,
+  conditions?: SourceQuote[],
 }
 export type Preview = { baseId: string, currentPrice: number, price: number, effects: { before: Finding, after: Finding }[] }
 
@@ -45,17 +46,22 @@ function announcedInstant(date: NonNullable<Claim['date']>, zone: string, expect
   if (!offset && !validZone(named)) return
   if (offset && (+offset[2] > 23 || +(offset[3] ?? 0) > 59)) return
   const adjustment = offset ? (Number(offset[2]) * 60 + Number(offset[3] ?? 0)) * (offset[1] === '-' ? -60_000 : 60_000) : 0
-  const targetYear = Number(localTime(expected + adjustment, offset ? 'UTC' : named).slice(0, 4))
+  const referenceWall = localTime(expected + adjustment, offset ? 'UTC' : named)
+  const reference = Date.parse(referenceWall + 'Z')
+  const targetYear = Number(referenceWall.slice(0, 4))
   const years = date.year ? [Number(date.year)] : [targetYear - 1, targetYear, targetYear + 1]
   const candidates = years.flatMap(year => {
     const wall = [String(year).padStart(4, '0'), date.month, date.date].join('-') + 'T' + [date.hour, date.minute, date.second].join(':')
-    const instant = localInstant(wall, offset ? 'UTC' : named)
-    return instant === undefined ? [] : [instant - adjustment]
-  })
-  return candidates.sort((a, b) => Math.abs(a - expected) - Math.abs(b - expected))[0]
+    const parsed = Date.parse(wall + 'Z')
+    return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0, 19) === wall
+      ? [{ wall, distance: Math.abs(parsed - reference) }] : []
+  }).sort((a, b) => a.distance - b.distance)
+  if (!candidates.length || candidates[0].distance === candidates[1]?.distance) return
+  const instant = localInstant(candidates[0].wall, offset ? 'UTC' : named)
+  return instant === undefined ? undefined : instant - adjustment
 }
 
-function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim[] = []): Finding {
+function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim[] = [], condition?: SourceQuote): Finding {
   const { kind, value } = claim
   const paths = dependencies[kind]
   const result = (status: Status, detail: string, extra?: Partial<Finding>): Finding =>
@@ -65,6 +71,8 @@ function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim
   if (claim.reward && settings.reward_name?.toLowerCase() !== claim.reward.toLowerCase() &&
       settings.reward_id?.toLowerCase() !== claim.reward.toLowerCase())
     return result('Needs Confirmation', 'The announced reward could not be matched to the reward in settings.')
+  if (condition && (kind === 'eligibility' || kind === 'reachability'))
+    return result('Needs Confirmation', 'The announcement includes a separate condition on line ' + condition.line + ' that the settings template cannot verify.', { condition })
   if (kind === 'earn_start' || kind === 'earn_end_exclusive' || kind === 'redeem_end_exclusive') {
     const date = claim.date!
     const zone = date.zone ?? answers.announcementZone?.value
@@ -133,7 +141,7 @@ export function createReport(input: {
       (claim.kind === 'reachability' && answers.freeSources?.value !== previous.answers.freeSources?.value))
     const impacted = !before || answerChanged || changedFields.some(field => dependencies[claim.kind].includes(field))
     if (impacted) rechecked++
-    const after = impacted ? check(claim, settings, answers, extraction.claims) : { ...before, change: undefined }
+    const after = impacted ? check(claim, settings, answers, extraction.claims, extraction.conditions?.[0]) : { ...before, change: undefined }
     if (!before) return after
     if (before.status === 'Conflict') after.change = after.status === 'Consistent' ? 'Resolved' : 'Still Open'
     else if (after.status === 'Conflict') after.change = 'New Conflict'
@@ -145,12 +153,13 @@ export function createReport(input: {
   const warnings = previous && previous.settings.version === settings.version && changedFields.length
     ? ['Settings changed while retaining revision ' + settings.version + '. Verify the source version.'] : []
   return { id: randomUUID(), previousId: previous?.id, checkedAt: new Date().toISOString(), number: input.number ?? (previous?.number ?? 0) + 1,
-    announcement, settings, findings, gaps: extraction.gaps, mode, answers, changedFields, warnings, rechecked, template: templateVersion }
+    announcement, settings, findings, gaps: extraction.gaps, mode, answers, changedFields, warnings, rechecked, template: templateVersion,
+    conditions: extraction.conditions }
 }
 
 function continueReview(previous: Report, settings: Settings, answers: Answers, number?: number) {
   return createReport({ announcement: previous.announcement, settings, extraction: {
-    claims: previous.findings.map(f => f.claim), gaps: previous.gaps,
+    claims: previous.findings.map(f => f.claim), gaps: previous.gaps, conditions: previous.conditions,
   }, mode: previous.mode, previous, answers, number })
 }
 
@@ -179,6 +188,7 @@ export function preview(report: Report, id: string): Preview {
   if (price === undefined) throw new ReviewError('A price preview is unavailable for this finding.')
   const currentPrice = report.settings.reward_cost!
   const hypothetical = { ...report.settings, reward_cost: price }
+  const claims = report.findings.map(f => f.claim)
   return { baseId: report.id, currentPrice, price, effects: report.findings.filter(f => f.fields.includes('reward_cost'))
-    .map(before => ({ before, after: check(before.claim, hypothetical, report.answers, report.findings.map(f => f.claim)) })) }
+    .map(before => ({ before, after: check(before.claim, hypothetical, report.answers, claims, report.conditions?.[0]) })) }
 }

@@ -1,0 +1,51 @@
+# EventCheck 中文使用教程
+
+EventCheck 用于上线前对照一份英文活动公告和一份 JSON 配置。当前模板覆盖七天活动、一个玩家群体、一种代币和一项固定奖励。界面使用英文。
+
+## 1. 在 Windows 启动
+
+打开 PowerShell，进入 EventCheck 项目目录。如果是首次克隆仓库，需要先有 Node.js 24 或更新版本和 pnpm 11，再运行以下命令。
+
+```powershell
+git clone https://github.com/moki-mokii/EventCheck.git
+Set-Location EventCheck
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd build
+pnpm.cmd start
+```
+
+已经有此仓库的本地副本时，请从项目根目录执行 `pnpm.cmd build` 和 `pnpm.cmd start`。保留 PowerShell 窗口，再在浏览器打开 [本地工作台](http://127.0.0.1:4173)。按 Ctrl+C 可以关闭服务。
+
+### 配置实时检查
+
+当前本机已经配置过的情况下，可直接使用实时检查。新电脑上先在 [DeepSeek 平台](https://platform.deepseek.com/api_keys) 创建 API key，然后在本地项目根目录运行 `pnpm.cmd configure:key`，按提示输入密钥并重启 EventCheck。密钥写入本地 `.env`。实时审核会把公告文字发给 DeepSeek，JSON 配置、澄清答案、试算和报告对话在本机处理。离线查看请在首页选择 **Open recorded demo**，用 **History** 切换样例 v1 和 v2。回放里的 **View evidence** 可以打开当时的原句和配置值。
+
+## 2. 从提交材料到查看报告
+
+1. 在 **New review** 页面，把英文公告粘贴到 **Announcement**，或用 **Upload TXT** 选文件。建议一条承诺占一个完整句子，每句单独一行。
+2. 将配置粘贴到 **Event settings**，或用 **Upload JSON** 选文件。**Download Example JSON** 可下载模板，**Settings field reference** 可展开字段说明。`event_id` 和 `version` 必填。如果公告写了活动 ID，两份材料的 ID 需要一致。
+3. 点击 **Run Review**。报告中的 **Conflict** 表示公告和配置存在冲突，**Consistent** 表示现有证据支持该承诺，**Needs Confirmation** 表示需要补充信息。**Coverage gaps** 显示没能完成核验的原文。
+4. 点击 **View evidence** 查原句、配置字段、版本和适用的算式。也可以在 **Ask EventCheck** 输入 `Where did the 42 come from?`、`What still needs attention?` 或 `What changed?`。
+5. 如果修改了同一活动的配置，在当前报告点击 **Upload Revised Settings**，选好文件后点击 **Recheck settings**。**History** 可查看旧报告，**Copy QA Summary** 可复制当前报告的核对摘要。如果修改了公告文字，回到 **New review** 提交新公告和配置。
+
+## 3. 三组可直接上传的示例
+
+| 想试什么 | 上传 TXT | 上传 JSON | 预期结果 |
+| --- | --- | --- | --- |
+| 找出奖励缺口，再试算和复检 | [普通公告](starfarer-announcement.txt) | [v1 配置](starfarer-settings-v1.json) | 七天共获得 42 枚，兑换需 50 枚，差 8 枚。 |
+| 澄清公告时区 | [缺少时区的公告](starfarer-announcement-timezone.txt) | [v1 配置](starfarer-settings-v1.json) | 赚取截止时间待确认，公告中的 50 枚价格仍可核对。 |
+| 找到额外兑换门槛 | [含付费通行证的公告](starfarer-announcement-premium-pass.txt) | [v2 配置](starfarer-settings-v2.json) | 42 枚价格与配置一致，奖励可达性待确认，证据里能看到通行证要求。 |
+
+### 示例一的试算和复检
+
+1. 首页点击 **Run Sample Review**，或手动上传普通公告与 v1 配置。打开奖励缺口卡的 **View evidence**，核对 `0 + 7 × 6 = 42` 和 `50 − 42 = 8`。
+2. 点击 **Preview Price at 42**。**Preview Only** 会显示价降到 42 枚后奖励可达，同时会与公告写着的 50 枚发生冲突。此时正式报告仍基于 v1。
+3. 点击 **Upload Revised Settings**，选 [v2 配置](starfarer-settings-v2.json)，然后点击 **Recheck settings**。结果应为 **1 resolved · 1 new conflict**。在对话中问 `What changed?` 可打开两版证据。
+
+### 示例二的澄清操作
+
+在赚取截止时间卡点击 **Answer clarification**，选 **Hong Kong time** 后点击 **Apply Answer and Recheck**。公告中的 `Dec 8 at 00:00` 会与配置的香港时间截止点吻合。若选择 **UTC**，同一个公告时间将比配置晚 8 小时，报告会显示冲突。
+
+## 4. 换成自己的活动
+
+先下载模板，再填写活动 ID、版本、带 UTC 偏移的起止时间、等级门槛、每日代币、奖励价格和兑换次数。公告中的时间建议写上时区。只有确认配置涵盖所有适用的免费代币来源时，才把 `free_sources_complete` 设为 `true`。上线前结合证据、待确认项和覆盖缺口完成复核。

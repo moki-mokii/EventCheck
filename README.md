@@ -2,6 +2,8 @@
 
 EventCheck is a local pre-release workbench for game operations and QA. It checks English announcement promises against a seven-day event settings snapshot for one player group, one token, and one fixed reward. Reports link each finding to the announcement sentence, settings revision, and calculation when applicable.
 
+[中文使用教程](examples/README.md) · [Uploadable examples](examples/)
+
 ## Run locally
 
 Install Node.js 24 or later and pnpm 11, then run these commands from the repository root.
@@ -30,10 +32,12 @@ The server reads the key and sends only the line-numbered announcement and extra
 
 ## Supported checks
 
-The rules check earning start and deadlines, eligibility, fixed token awards, advertised redemption price and limit, and whether fixed daily task earnings can fund a reward. Explicit dates compare instants. An omitted year uses the date nearest the corresponding settings boundary. A missing announced timezone or free-source inventory can trigger a clarification. If settings explicitly declare the inventory incomplete, upload revised settings with the missing facts.
+The rules check earning start and deadlines, eligibility, fixed token awards, advertised redemption price and limit, and whether fixed daily task earnings can fund a reward. Explicit dates compare instants. English dates can use month-first, day-first, or time-first order with a 24-hour clock. An omitted year uses the calendar date nearest the corresponding settings boundary. If daylight saving time makes that local time ambiguous, the result needs confirmation. A missing announced timezone or free-source inventory can trigger a clarification. If settings explicitly declare the inventory incomplete, upload revised settings with the missing facts.
 
-EventCheck verifies the model's quotation against a complete source sentence and derives supported amounts, qualifiers, and dates from that evidence. A promise that cannot be mapped to supported wording is shown as a coverage gap when detected. Put distinct promises in separate sentences on single lines for best coverage. Reports and chat history are scoped to the local session.
+EventCheck verifies the model's quotation against a complete source sentence and derives supported amounts, qualifiers, and dates from that evidence. A promise that cannot be mapped to supported wording is shown as a coverage gap when detected. When a separate prerequisite such as a paid pass is detected, eligibility and reachability need confirmation and the evidence shows the additional line. Put distinct promises in separate sentences on single lines for best coverage. Reports and chat history are scoped to the local session.
 
 ## Verification
 
 Run `pnpm test` for the rule, evidence, and report workflow regression suite. Run `pnpm build` for TypeScript and production build checks. The recorded demo captures the synthetic sample run and its version recheck for a reproducible walkthrough.
+
+With the local key configured, run `pnpm evaluate tmp/eventcheck-acceptance.json` to send 20 synthetic announcements through the same live API route as the workbench. The output includes case-level results and evidence. See the [acceptance results](evaluation/README.md) for the baseline, retest, and scoring method.

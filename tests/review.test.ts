@@ -14,10 +14,11 @@ const price = 'The Starfarer Avatar costs 50 tokens.'
 const deadline = 'Earning ends on Dec 8 at 00:00.'
 const eligibility = 'Level 10 and above can join.'
 
-function review(overrides: Partial<Settings> = {}, lines = [reach, price], kinds: Kind[] = ['reachability', 'reward_cost']) {
+function review(overrides: Partial<Settings> = {}, lines = [reach, price], kinds: (Kind | undefined)[] = ['reachability', 'reward_cost']) {
   const settings = readSettings(JSON.stringify({ ...exampleSettings, ...overrides }))
   const announcement = lines.join('\n')
-  const extraction = verifyCandidates(announcement, lines.map((quote, index) => ({ kind: kinds[index], quote, line: index + 1 })))
+  const extraction = verifyCandidates(announcement, lines.flatMap((quote, index) =>
+    kinds[index] ? [{ kind: kinds[index], quote, line: index + 1 }] : []))
   return createReport({ settings, announcement, extraction, mode: 'your' })
 }
 const find = (report: Report, kind: Kind) => report.findings.find(f => f.claim.kind === kind)!
@@ -145,4 +146,41 @@ test('all eight sample candidates resolve to the exact original lines', () => {
     .map((quote, index) => ({ quote, line: index + 2, kind: exampleKinds[index] })))
   assert.equal(result.claims.length, 8)
   assert.deepEqual(result.gaps, [])
+})
+
+test('a separate paid prerequisite keeps eligibility and reachability pending through revision', () => {
+  const condition = 'Players must own a Premium Pass.'
+  const line = 'The Starfarer Avatar costs 42 tokens.'
+  const v1 = review({ reward_cost: 42 }, [eligibility, reach, condition, line], ['eligibility', 'reachability', undefined, 'reward_cost'])
+  const expected = { line: 3, quote: condition }
+  assert.deepEqual(find(v1, 'eligibility').condition, expected)
+  assert.equal(find(v1, 'eligibility').status, 'Needs Confirmation')
+  assert.equal(find(v1, 'reachability').status, 'Needs Confirmation')
+  assert.equal(find(v1, 'reachability').previewPrice, undefined)
+  assert.equal(find(v1, 'reward_cost').status, 'Consistent')
+  const v2 = revise(v1, JSON.stringify({ ...exampleSettings, version: 'v2', reward_cost: 20 }))
+  assert.equal(find(v2, 'reachability').status, 'Needs Confirmation')
+  assert.deepEqual(find(v2, 'reachability').condition, expected)
+  assert.equal(find(v2, 'reward_cost').status, 'Conflict')
+})
+
+test('the nearest year stays ambiguous when DST gives an announced local time two instants', () => {
+  const settings = {
+    timezone: 'America/New_York',
+    earn_start: '2026-10-28T00:00:00-04:00',
+    earn_end_exclusive: '2026-11-04T00:00:00-05:00',
+    redeem_end_exclusive: '2026-11-04T10:00:00-05:00',
+  }
+  const report = review(settings, ['Redemption closes on Nov 1 at 01:30 America/New_York.'], ['redeem_end_exclusive'])
+  const f = find(report, 'redeem_end_exclusive')
+  assert.equal(f.status, 'Needs Confirmation')
+  assert.equal(f.math, undefined)
+})
+
+test('unsupported month spellings and qualified token rewards stay in coverage gaps', () => {
+  const lines = ['Earning starts on Decoy 1 at 00:00 HKT.', 'Each completed daily task awards up to 6 tokens.']
+  const report = review({}, lines, ['earn_start', 'daily_free_tokens'])
+  assert.deepEqual(report.findings, [])
+  assert.ok(report.gaps.some(gap => gap.startsWith('Line 1')))
+  assert.ok(report.gaps.some(gap => gap.startsWith('Line 2')))
 })
