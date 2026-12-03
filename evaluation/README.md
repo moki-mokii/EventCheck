@@ -24,3 +24,26 @@ The retest used the same cases that exposed the original gaps. Performance on un
 - [Retest case records](retest.json)
 
 Run `pnpm evaluate tmp/eventcheck-acceptance.json` from the repository root with the local DeepSeek key configured. The live evaluator sends the synthetic announcement text to DeepSeek and grades the returned findings locally. The output records fixture and engine hashes, the model name used by the app, and per-case results. `pnpm test` also runs the frozen cases against the local evidence verifier and rules without calling the model.
+
+## Expanded coverage
+
+The Night Market cases cover AM/PM dates, earning ranges, named currencies, two checks in one sentence, lower bounds on redemptions, and incomplete or conditional reward promises. The Coral Voyage set was authored before the parser changes and was kept separate during debugging. It exercises California's spring daylight-saving transition, a currency mismatch, and two differently punctuated spellings of a reward name. Both suites use synthetic inputs.
+
+| Live run | Fully matched cases | Matched checks | Execution failures |
+| --- | ---: | ---: | ---: |
+| Night Market baseline | 1/14 | 2/17 | 0 |
+| Night Market retest | 14/14 | 17/17 | 0 |
+| Coral Voyage separate set | 7/7 | 10/10 | 0 |
+| Original Aurora Crest regression | 20/20 | 22/22 | 0 |
+
+A full match requires each pre-specified check to agree with the finding's category, status, source line and settings evidence. Where specified, the calculation, preview availability, clarification type or prerequisite line must also match. An unexpected conflict prevents a full match. The Night Market retest and Coral Voyage run each had one intentional coverage gap for an unsupported prerequisite, with the expected finding held for confirmation. The synthetic results establish behavior for the listed inputs. Accuracy on real event materials and measured workflow savings remain open.
+
+- Night Market [cases](expanded-cases.json), [baseline](expanded-baseline.json) and [retest](expanded-retest.json)
+- Coral Voyage [cases](holdout-cases.json) and [live results](holdout-results.json)
+- Original Aurora Crest [regression results on the updated engine](original-regression.json)
+- [Uploadable end-to-end examples](../examples/README.md#5-用两种不同的活动练习)
+
+```powershell
+pnpm.cmd evaluate tmp/expanded.json evaluation/expanded-cases.json
+pnpm.cmd evaluate tmp/holdout.json evaluation/holdout-cases.json
+```

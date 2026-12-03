@@ -1,0 +1,305 @@
+{
+  "timestamp": "2026-12-03T14:28:59.689Z",
+  "model": "deepseek-flash",
+  "fixtureSha256": "36dccab8e86692375d73c479227005f79a88ad07b967cffd596dd590174782c7",
+  "engineSha256": "cb11e797216a4e3c16a26556047618f79e635c8026841f74d42741a9c299dda6",
+  "summary": {
+    "cases": 14,
+    "completeCases": 1,
+    "matchedChecks": 2,
+    "expectedChecks": 17,
+    "detectedConflictCases": 1,
+    "consistentCasesWithFalseAlarms": 1,
+    "completeConsistentCases": 0,
+    "completePendingCases": 0,
+    "casesWithNeedsConfirmation": 1,
+    "casesWithCoverageGaps": 2,
+    "casesWithoutVerifiedClaims": 9,
+    "executionFailures": 0,
+    "findingsWithInvalidEvidence": 0
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "group": "consistent",
+      "elapsedMs": 2375,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X02",
+      "group": "consistent",
+      "elapsedMs": 2862,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X03",
+      "group": "conflict",
+      "elapsedMs": 3361,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X04",
+      "group": "consistent",
+      "elapsedMs": 2250,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X05",
+      "group": "pending",
+      "elapsedMs": 1083,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X06",
+      "group": "conflict",
+      "elapsedMs": 2391,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence."
+      }
+    },
+    {
+      "id": "X07",
+      "group": "consistent",
+      "elapsedMs": 1543,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Needs Confirmation",
+            "quote": "Players may claim the Night Market Banner at least twice per account.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 3
+            },
+            "detail": "The announced reward could not be matched to the reward in settings.",
+            "previewPrice": null,
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "matched": false
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X08",
+      "group": "conflict",
+      "elapsedMs": 973,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Players can redeem the Night Market Banner twice per account.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 1
+            },
+            "detail": "Announcement: 2. Settings: 1.",
+            "previewPrice": null,
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X09",
+      "group": "pending",
+      "elapsedMs": 1224,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X10",
+      "group": "pending",
+      "elapsedMs": 1744,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Night Market Banner costs 55 tokens.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 55,
+              "token_id": "market-ticket"
+            },
+            "detail": "Announcement: 55. Settings: 55.",
+            "previewPrice": null,
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "matched": false
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": [
+          "Line 1 · Some wording could not be checked."
+        ]
+      }
+    },
+    {
+      "id": "X11",
+      "group": "pending",
+      "elapsedMs": 2010,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Consistent",
+            "quote": "Finish all seven daily missions to redeem the Night Market Banner for free.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_start": "2026-12-28T00:00:00+08:00",
+              "earn_end_exclusive": "2027-01-04T00:00:00+08:00",
+              "redeem_end_exclusive": "2027-01-05T20:00:00+08:00",
+              "eligible_min_level": 10,
+              "token_id": "market-ticket",
+              "initial_tokens": 1,
+              "daily_free_tokens": 7,
+              "free_sources_complete": true,
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 50,
+              "max_redemptions": 3
+            },
+            "math": "1 + 7 × 7 = 50",
+            "detail": "The daily task path supports at least one redemption.",
+            "previewPrice": null,
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "matched": false
+          }
+        ],
+        "coverageGaps": [
+          "Line 2 · Some wording could not be checked."
+        ]
+      }
+    },
+    {
+      "id": "X12",
+      "group": "conflict",
+      "elapsedMs": 2118,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    },
+    {
+      "id": "X13",
+      "group": "consistent",
+      "elapsedMs": 1147,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "You can redeem the Night Market Banner twice per player.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 3
+            },
+            "detail": "Announcement: 2. Settings: 3.",
+            "previewPrice": null,
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "matched": false
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X14",
+      "group": "conflict",
+      "elapsedMs": 1759,
+      "outcome": {
+        "kind": "no-verified-claims",
+        "httpStatus": 422,
+        "message": "No verifiable claims were found. Line 1 · A candidate could not be verified against a complete supported sentence. Line 1 · Some wording could not be checked."
+      }
+    }
+  ]
+}

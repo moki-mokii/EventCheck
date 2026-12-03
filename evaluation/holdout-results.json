@@ -1,0 +1,346 @@
+{
+  "timestamp": "2026-12-03T14:34:16.200Z",
+  "model": "deepseek-flash",
+  "fixtureSha256": "dacd8e760a459b385da032aace9d23251d8a4ed9932877b84b57fa01faef14a4",
+  "engineSha256": "9e791d195de8911e738edd376c6bbacadd4ef442d0d12fd302a56c225d6448ea",
+  "summary": {
+    "cases": 7,
+    "completeCases": 7,
+    "matchedChecks": 10,
+    "expectedChecks": 10,
+    "detectedConflictCases": 2,
+    "consistentCasesWithFalseAlarms": 0,
+    "completeConsistentCases": 2,
+    "completePendingCases": 3,
+    "casesWithNeedsConfirmation": 3,
+    "casesWithCoverageGaps": 1,
+    "casesWithoutVerifiedClaims": 0,
+    "executionFailures": 0,
+    "findingsWithInvalidEvidence": 0
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "group": "consistent",
+      "elapsedMs": 2823,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "quote": "Redemptions close at 6 PM America/Los_Angeles on March 20.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "timezone": "America/Los_Angeles",
+              "redeem_end_exclusive": "2027-03-20T18:00:00-07:00"
+            },
+            "math": "2027-03-21T01:00:00.000Z compared with 2027-03-21T01:00:00.000Z",
+            "detail": "The announcement and settings refer to the same instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H02",
+      "group": "conflict",
+      "elapsedMs": 4143,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "initial_tokens",
+            "status": "Conflict",
+            "quote": "You start the event with 2 Tide Medals.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "initial_tokens": 0,
+              "token_id": "tide-medal"
+            },
+            "detail": "Announcement: 2. Settings: 0.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "initial_tokens",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H03",
+      "group": "pending",
+      "elapsedMs": 1753,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Needs Confirmation",
+            "quote": "You earn 5 Sun Shards per day.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "daily_free_tokens": 5,
+              "token_id": "tide-medal"
+            },
+            "detail": "The announcement uses \"Sun Shards\" while settings identify \"tide-medal\". Confirm they are the same currency.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Needs Confirmation",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H04",
+      "group": "conflict",
+      "elapsedMs": 2594,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Redeem the Mariner's Crest for 36 Tide Medals (limit 1 per player).",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "reward_id": "mariners-crest",
+              "reward_name": "Mariner's Crest",
+              "reward_cost": 34,
+              "token_id": "tide-medal"
+            },
+            "detail": "Announcement: 36. Settings: 34.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Redeem the Mariner's Crest for 36 Tide Medals (limit 1 per player).",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "reward_id": "mariners-crest",
+              "reward_name": "Mariner's Crest",
+              "max_redemptions": 2
+            },
+            "detail": "Announcement: 1. Settings: 2.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "matched": true
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H05",
+      "group": "pending",
+      "elapsedMs": 1500,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Needs Confirmation",
+            "quote": "Redemption closes on March 14 at 2:30 a.m. America/Los_Angeles.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "timezone": "America/Los_Angeles",
+              "redeem_end_exclusive": "2027-03-20T18:00:00-07:00"
+            },
+            "detail": "The announced date and time could not be resolved to a single instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Needs Confirmation",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H06",
+      "group": "consistent",
+      "elapsedMs": 1606,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "quote": "Earning runs from March 12, 2027 at 12:00 a.m. America/Los_Angeles to March 19, 2027 at 12:00 a.m. America/Los_Angeles.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "timezone": "America/Los_Angeles",
+              "earn_start": "2027-03-12T00:00:00-08:00"
+            },
+            "math": "2027-03-12T08:00:00.000Z compared with 2027-03-12T08:00:00.000Z",
+            "detail": "The announcement and settings refer to the same instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Consistent",
+            "quote": "Earning runs from March 12, 2027 at 12:00 a.m. America/Los_Angeles to March 19, 2027 at 12:00 a.m. America/Los_Angeles.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "timezone": "America/Los_Angeles",
+              "earn_end_exclusive": "2027-03-19T00:00:00-07:00"
+            },
+            "math": "2027-03-19T07:00:00.000Z compared with 2027-03-19T07:00:00.000Z",
+            "detail": "The announcement and settings refer to the same instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "matched": true
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "H07",
+      "group": "pending",
+      "elapsedMs": 1569,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "After completing daily quests for all seven days, players can claim the Mariner’s Crest for free.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "timezone": "America/Los_Angeles",
+              "earn_start": "2027-03-12T00:00:00-08:00",
+              "earn_end_exclusive": "2027-03-19T00:00:00-07:00",
+              "redeem_end_exclusive": "2027-03-20T18:00:00-07:00",
+              "eligible_min_level": 8,
+              "token_id": "tide-medal",
+              "initial_tokens": 0,
+              "daily_free_tokens": 5,
+              "free_sources_complete": true,
+              "reward_id": "mariners-crest",
+              "reward_name": "Mariner's Crest",
+              "reward_cost": 34,
+              "max_redemptions": 2
+            },
+            "detail": "The announcement includes a separate condition on line 2 that the settings template cannot verify.",
+            "conditionLine": 2,
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          },
+          {
+            "line": 3,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Mariner’s Crest costs 34 Tide Medals.",
+            "settingsVersion": "spring-1",
+            "fields": {
+              "reward_id": "mariners-crest",
+              "reward_name": "Mariner's Crest",
+              "reward_cost": 34,
+              "token_id": "tide-medal"
+            },
+            "detail": "Announcement: 34. Settings: 34.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "matched": true
+          },
+          {
+            "line": 3,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": [
+          "Line 2 · An unverified eligibility or reward condition may affect the report."
+        ]
+      }
+    }
+  ]
+}

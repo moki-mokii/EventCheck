@@ -1,0 +1,103 @@
+{
+  "settings": {
+    "event_id": "night-market",
+    "version": "r4",
+    "timezone": "Asia/Hong_Kong",
+    "earn_start": "2026-12-28T00:00:00+08:00",
+    "earn_end_exclusive": "2027-01-04T00:00:00+08:00",
+    "redeem_end_exclusive": "2027-01-05T20:00:00+08:00",
+    "eligible_min_level": 10,
+    "token_id": "market-ticket",
+    "initial_tokens": 1,
+    "daily_free_tokens": 7,
+    "free_sources_complete": true,
+    "reward_id": "night-market-banner",
+    "reward_name": "Night Market Banner",
+    "reward_cost": 50,
+    "max_redemptions": 3
+  },
+  "cases": [
+    {
+      "id": "X01", "group": "consistent",
+      "announcement": "• Players at level 12 or higher can join.",
+      "checks": [{ "line": 1, "kind": "eligibility", "status": "Consistent", "fields": ["eligible_min_level"] }]
+    },
+    {
+      "id": "X02", "group": "consistent",
+      "announcement": "Redemption closes January 5, 2027 at 8:00 p.m. HKT.",
+      "checks": [{ "line": 1, "kind": "redeem_end_exclusive", "status": "Consistent", "fields": ["redeem_end_exclusive"], "math": "2027-01-05T12:00:00.000Z compared with 2027-01-05T12:00:00.000Z" }]
+    },
+    {
+      "id": "X03", "group": "conflict",
+      "announcement": "Earning starts on December 28, 2026 at 12:00 p.m. HKT.",
+      "checks": [{ "line": 1, "kind": "earn_start", "status": "Conflict", "fields": ["earn_start"], "math": "2026-12-28T04:00:00.000Z compared with 2026-12-27T16:00:00.000Z" }]
+    },
+    {
+      "id": "X04", "group": "consistent",
+      "announcement": "Each completed daily quest grants 7 Market Tickets.",
+      "checks": [{ "line": 1, "kind": "daily_free_tokens", "status": "Consistent", "fields": ["daily_free_tokens", "token_id"] }]
+    },
+    {
+      "id": "X05", "group": "pending",
+      "announcement": "Redeem the Night Market Banner for 50 Sun Shards.",
+      "checks": [{ "line": 1, "kind": "reward_cost", "status": "Needs Confirmation", "fields": ["reward_cost", "token_id"] }]
+    },
+    {
+      "id": "X06", "group": "conflict",
+      "announcement": "Exchange 45 Market Tickets for the Night Market Banner.",
+      "checks": [{ "line": 1, "kind": "reward_cost", "status": "Conflict", "fields": ["reward_cost", "token_id"] }]
+    },
+    {
+      "id": "X07", "group": "consistent",
+      "announcement": "Players may claim the Night Market Banner at least twice per account.",
+      "checks": [{ "line": 1, "kind": "max_redemptions", "status": "Consistent", "fields": ["max_redemptions"] }]
+    },
+    {
+      "id": "X08", "group": "conflict",
+      "announcement": "Players can redeem the Night Market Banner twice per account.",
+      "overrides": { "max_redemptions": 1 },
+      "checks": [{ "line": 1, "kind": "max_redemptions", "status": "Conflict", "fields": ["max_redemptions"] }]
+    },
+    {
+      "id": "X09", "group": "pending",
+      "announcement": "Earning ends on January 4 at midnight HKT.",
+      "checks": [{ "line": 1, "kind": "earn_end_exclusive", "status": "Needs Confirmation", "fields": ["earn_end_exclusive"] }]
+    },
+    {
+      "id": "X10", "group": "pending",
+      "announcement": "Finish all seven daily missions to redeem the Night Market Banner for free.\nThe Night Market Banner costs 55 tokens.",
+      "overrides": { "reward_cost": 55 },
+      "omit": ["free_sources_complete"],
+      "checks": [
+        { "line": 1, "kind": "reachability", "status": "Needs Confirmation", "fields": ["free_sources_complete", "reward_cost"], "math": "1 + 7 × 7 = 50", "previewPrice": null, "clarification": "freeSources" },
+        { "line": 2, "kind": "reward_cost", "status": "Consistent", "fields": ["reward_cost"] }
+      ]
+    },
+    {
+      "id": "X11", "group": "pending",
+      "announcement": "Finish all seven daily missions to redeem the Night Market Banner for free.\nGuild membership is mandatory for redemption.",
+      "checks": [{ "line": 1, "kind": "reachability", "status": "Needs Confirmation", "fields": ["reward_cost"], "conditionLine": 2, "previewPrice": null }]
+    },
+    {
+      "id": "X12", "group": "conflict",
+      "announcement": "Redeem the Night Market Banner for 45 Market Tickets (limit 2 per account).",
+      "checks": [
+        { "line": 1, "kind": "reward_cost", "status": "Conflict", "fields": ["reward_cost", "token_id"] },
+        { "line": 1, "kind": "max_redemptions", "status": "Conflict", "fields": ["max_redemptions"] }
+      ]
+    },
+    {
+      "id": "X13", "group": "consistent",
+      "announcement": "You can redeem the Night Market Banner twice per player.",
+      "checks": [{ "line": 1, "kind": "max_redemptions", "status": "Consistent", "fields": ["max_redemptions"] }]
+    },
+    {
+      "id": "X14", "group": "conflict",
+      "announcement": "Earning runs from December 28, 2026 at 00:00 HKT to January 4, 2027 at 01:00 HKT.",
+      "checks": [
+        { "line": 1, "kind": "earn_start", "status": "Consistent", "fields": ["earn_start"], "math": "2026-12-27T16:00:00.000Z compared with 2026-12-27T16:00:00.000Z" },
+        { "line": 1, "kind": "earn_end_exclusive", "status": "Conflict", "fields": ["earn_end_exclusive"], "math": "2027-01-03T17:00:00.000Z compared with 2027-01-03T16:00:00.000Z" }
+      ]
+    }
+  ]
+}

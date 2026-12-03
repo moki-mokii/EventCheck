@@ -1,0 +1,16 @@
+{
+  "event_id": "coral-voyage",
+  "version": "spring-1",
+  "timezone": "America/Los_Angeles",
+  "earn_start": "2027-03-12T00:00:00-08:00",
+  "earn_end_exclusive": "2027-03-19T00:00:00-07:00",
+  "redeem_end_exclusive": "2027-03-20T18:00:00-07:00",
+  "eligible_min_level": 8,
+  "token_id": "tide-medal",
+  "initial_tokens": 0,
+  "daily_free_tokens": 5,
+  "reward_id": "mariners-crest",
+  "reward_name": "Mariner's Crest",
+  "reward_cost": 36,
+  "max_redemptions": 2
+}

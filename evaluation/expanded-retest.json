@@ -1,0 +1,603 @@
+{
+  "timestamp": "2026-12-03T14:34:09.614Z",
+  "model": "deepseek-flash",
+  "fixtureSha256": "36dccab8e86692375d73c479227005f79a88ad07b967cffd596dd590174782c7",
+  "engineSha256": "9e791d195de8911e738edd376c6bbacadd4ef442d0d12fd302a56c225d6448ea",
+  "summary": {
+    "cases": 14,
+    "completeCases": 14,
+    "matchedChecks": 17,
+    "expectedChecks": 17,
+    "detectedConflictCases": 5,
+    "consistentCasesWithFalseAlarms": 0,
+    "completeConsistentCases": 5,
+    "completePendingCases": 4,
+    "casesWithNeedsConfirmation": 4,
+    "casesWithCoverageGaps": 1,
+    "casesWithoutVerifiedClaims": 0,
+    "executionFailures": 0,
+    "findingsWithInvalidEvidence": 0
+  },
+  "cases": [
+    {
+      "id": "X01",
+      "group": "consistent",
+      "elapsedMs": 2975,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "quote": "Players at level 12 or higher can join.",
+            "settingsVersion": "r4",
+            "fields": {
+              "eligible_min_level": 10
+            },
+            "detail": "Announcement: level 12 and above. Settings: minimum level 10.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "eligibility",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X02",
+      "group": "consistent",
+      "elapsedMs": 3100,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "quote": "Redemption closes January 5, 2027 at 8:00 p.m. HKT.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "redeem_end_exclusive": "2027-01-05T20:00:00+08:00"
+            },
+            "math": "2027-01-05T12:00:00.000Z compared with 2027-01-05T12:00:00.000Z",
+            "detail": "The announcement and settings refer to the same instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "redeem_end_exclusive",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X03",
+      "group": "conflict",
+      "elapsedMs": 4147,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Conflict",
+            "quote": "Earning starts on December 28, 2026 at 12:00 p.m. HKT.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_start": "2026-12-28T00:00:00+08:00"
+            },
+            "math": "2026-12-28T04:00:00.000Z compared with 2026-12-27T16:00:00.000Z",
+            "detail": "The announcement is 12 hours later than settings.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X04",
+      "group": "consistent",
+      "elapsedMs": 1067,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "quote": "Each completed daily quest grants 7 Market Tickets.",
+            "settingsVersion": "r4",
+            "fields": {
+              "daily_free_tokens": 7,
+              "token_id": "market-ticket"
+            },
+            "detail": "Announcement: 7. Settings: 7.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "daily_free_tokens",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X05",
+      "group": "pending",
+      "elapsedMs": 1581,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Needs Confirmation",
+            "quote": "Redeem the Night Market Banner for 50 Sun Shards.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 50,
+              "token_id": "market-ticket"
+            },
+            "detail": "The announcement uses \"Sun Shards\" while settings identify \"market-ticket\". Confirm they are the same currency.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Needs Confirmation",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X06",
+      "group": "conflict",
+      "elapsedMs": 1049,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Exchange 45 Market Tickets for the Night Market Banner.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 50,
+              "token_id": "market-ticket"
+            },
+            "detail": "Announcement: 45. Settings: 50.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X07",
+      "group": "consistent",
+      "elapsedMs": 1062,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "Players may claim the Night Market Banner at least twice per account.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 3
+            },
+            "detail": "The announcement promises at least 2 redemptions per player. Settings allow up to 3.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X08",
+      "group": "conflict",
+      "elapsedMs": 1120,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Players can redeem the Night Market Banner twice per account.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 1
+            },
+            "detail": "The announcement promises at least 2 redemptions per player. Settings allow up to 1.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X09",
+      "group": "pending",
+      "elapsedMs": 2482,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Needs Confirmation",
+            "quote": "Earning ends on January 4 at midnight HKT.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_end_exclusive": "2027-01-04T00:00:00+08:00"
+            },
+            "detail": "The announcement says \"midnight\". Specify the exact calendar date and use 00:00 with a time zone.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Needs Confirmation",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X10",
+      "group": "pending",
+      "elapsedMs": 1772,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to redeem the Night Market Banner for free.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_start": "2026-12-28T00:00:00+08:00",
+              "earn_end_exclusive": "2027-01-04T00:00:00+08:00",
+              "redeem_end_exclusive": "2027-01-05T20:00:00+08:00",
+              "eligible_min_level": 10,
+              "token_id": "market-ticket",
+              "initial_tokens": 1,
+              "daily_free_tokens": 7,
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 55,
+              "max_redemptions": 3
+            },
+            "math": "1 + 7 × 7 = 50",
+            "detail": "Are all applicable free token sources represented in these settings?",
+            "previewPrice": null,
+            "clarification": "freeSources",
+            "sourceMethod": "local",
+            "evidenceValid": true
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "quote": "The Night Market Banner costs 55 tokens.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 55,
+              "token_id": "market-ticket"
+            },
+            "detail": "Announcement: 55. Settings: 55.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "matched": true
+          },
+          {
+            "line": 2,
+            "kind": "reward_cost",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X11",
+      "group": "pending",
+      "elapsedMs": 1918,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "quote": "Finish all seven daily missions to redeem the Night Market Banner for free.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_start": "2026-12-28T00:00:00+08:00",
+              "earn_end_exclusive": "2027-01-04T00:00:00+08:00",
+              "redeem_end_exclusive": "2027-01-05T20:00:00+08:00",
+              "eligible_min_level": 10,
+              "token_id": "market-ticket",
+              "initial_tokens": 1,
+              "daily_free_tokens": 7,
+              "free_sources_complete": true,
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 50,
+              "max_redemptions": 3
+            },
+            "detail": "The announcement includes a separate condition on line 2 that the settings template cannot verify.",
+            "conditionLine": 2,
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reachability",
+            "status": "Needs Confirmation",
+            "matched": true
+          }
+        ],
+        "coverageGaps": [
+          "Line 2 · An unverified eligibility or reward condition may affect the report."
+        ]
+      }
+    },
+    {
+      "id": "X12",
+      "group": "conflict",
+      "elapsedMs": 1456,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "quote": "Redeem the Night Market Banner for 45 Market Tickets (limit 2 per account).",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "reward_cost": 50,
+              "token_id": "market-ticket"
+            },
+            "detail": "Announcement: 45. Settings: 50.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "quote": "Redeem the Night Market Banner for 45 Market Tickets (limit 2 per account).",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 3
+            },
+            "detail": "Announcement: 2. Settings: 3.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "reward_cost",
+            "status": "Conflict",
+            "matched": true
+          },
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X13",
+      "group": "consistent",
+      "elapsedMs": 1017,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "quote": "You can redeem the Night Market Banner twice per player.",
+            "settingsVersion": "r4",
+            "fields": {
+              "reward_id": "night-market-banner",
+              "reward_name": "Night Market Banner",
+              "max_redemptions": 3
+            },
+            "detail": "The announcement promises at least 2 redemptions per player. Settings allow up to 3.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "max_redemptions",
+            "status": "Consistent",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    },
+    {
+      "id": "X14",
+      "group": "conflict",
+      "elapsedMs": 1644,
+      "outcome": {
+        "kind": "report",
+        "findings": [
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Conflict",
+            "quote": "Earning runs from December 28, 2026 at 00:00 HKT to January 4, 2027 at 01:00 HKT.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_end_exclusive": "2027-01-04T00:00:00+08:00"
+            },
+            "math": "2027-01-03T17:00:00.000Z compared with 2027-01-03T16:00:00.000Z",
+            "detail": "The announcement is 1 hour later than settings.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          },
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "quote": "Earning runs from December 28, 2026 at 00:00 HKT to January 4, 2027 at 01:00 HKT.",
+            "settingsVersion": "r4",
+            "fields": {
+              "timezone": "Asia/Hong_Kong",
+              "earn_start": "2026-12-28T00:00:00+08:00"
+            },
+            "math": "2026-12-27T16:00:00.000Z compared with 2026-12-27T16:00:00.000Z",
+            "detail": "The announcement and settings refer to the same instant.",
+            "previewPrice": null,
+            "sourceMethod": "model",
+            "evidenceValid": true
+          }
+        ],
+        "expected": [
+          {
+            "line": 1,
+            "kind": "earn_start",
+            "status": "Consistent",
+            "matched": true
+          },
+          {
+            "line": 1,
+            "kind": "earn_end_exclusive",
+            "status": "Conflict",
+            "matched": true
+          }
+        ],
+        "coverageGaps": []
+      }
+    }
+  ]
+}

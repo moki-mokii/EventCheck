@@ -40,6 +40,16 @@ const labels: Record<Kind, string> = {
   reward_cost: 'Announced redemption price', max_redemptions: 'Redemption limit', reachability: 'Reward reachability',
 }
 
+function normalizeName(name: string) {
+  return name.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").replace(/[-_\s]+/g, ' ').trim()
+}
+
+function matchesToken(announced: string, configured: string) {
+  const name = normalizeName(announced)
+  const id = normalizeName(configured)
+  return /^tokens?$/.test(name) || name === id || name === id + 's' || name + 's' === id
+}
+
 function announcedInstant(date: NonNullable<Claim['date']>, zone: string, expected: number): number | undefined {
   const named = { hkt: 'Asia/Hong_Kong', 'hong kong time': 'Asia/Hong_Kong', z: 'UTC', gmt: 'UTC', utc: 'UTC' }[zone.toLowerCase()] ?? zone
   const offset = named.match(/^(?:UTC)?([+-])(\d{1,2})(?::(\d{2}))?$/i)
@@ -68,13 +78,16 @@ function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim
     ({ claim, status, title: labels[kind], detail, fields: paths, ...extra })
   const missing = paths.filter(field => settings[field] === undefined && field !== 'free_sources_complete')
   if (missing.length) return result('Needs Confirmation', 'Supply ' + missing.map(field => '/' + field).join(', ') + ' in revised settings.')
-  if (claim.reward && settings.reward_name?.toLowerCase() !== claim.reward.toLowerCase() &&
-      settings.reward_id?.toLowerCase() !== claim.reward.toLowerCase())
+  if (claim.reward && ![settings.reward_name, settings.reward_id].some(name => name && normalizeName(name) === normalizeName(claim.reward!)))
     return result('Needs Confirmation', 'The announced reward could not be matched to the reward in settings.')
+  if (claim.currency && !matchesToken(claim.currency, settings.token_id!))
+    return result('Needs Confirmation', 'The announcement uses "' + claim.currency + '" while settings identify "' + settings.token_id + '". Confirm they are the same currency.')
   if (condition && (kind === 'eligibility' || kind === 'reachability'))
     return result('Needs Confirmation', 'The announcement includes a separate condition on line ' + condition.line + ' that the settings template cannot verify.', { condition })
   if (kind === 'earn_start' || kind === 'earn_end_exclusive' || kind === 'redeem_end_exclusive') {
     const date = claim.date!
+    if (date.ambiguousMidnight)
+      return result('Needs Confirmation', 'The announcement says "midnight". Specify the exact calendar date and use 00:00 with a time zone.')
     const zone = date.zone ?? answers.announcementZone?.value
     if (typeof zone !== 'string') return result('Needs Confirmation', 'Which time zone does the announcement use?', { clarification: 'announcementZone' })
     const expected = Date.parse(settings[kind]!)
@@ -84,12 +97,17 @@ function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim
     const math = new Date(announced).toISOString() + ' compared with ' + new Date(expected).toISOString()
     return delta === 0
       ? result('Consistent', 'The announcement and settings refer to the same instant.', { math })
-      : result('Conflict', 'The announcement is ' + Number(Math.abs(delta).toFixed(4)) + ' hours ' + (delta > 0 ? 'later' : 'earlier') + ' than settings.', { math })
+      : result('Conflict', 'The announcement is ' + Number(Math.abs(delta).toFixed(4)) + (Math.abs(delta) === 1 ? ' hour ' : ' hours ') +
+        (delta > 0 ? 'later' : 'earlier') + ' than settings.', { math })
   }
   if (kind === 'eligibility') {
     const actual = settings.eligible_min_level!
     const consistent = claim.only ? value === actual : value! >= actual
     return result(consistent ? 'Consistent' : 'Conflict', 'Announcement: level ' + value + ' and above' + (claim.only ? ' only' : '') + '. Settings: minimum level ' + actual + '.')
+  }
+  if (kind === 'max_redemptions' && claim.minimumUses) {
+    const actual = settings.max_redemptions!
+    return result(actual >= value! ? 'Consistent' : 'Conflict', 'The announcement promises at least ' + value + ' redemptions per player. Settings allow up to ' + actual + '.')
   }
   if (kind !== 'reachability') {
     const actual = settings[kind]!

@@ -49,3 +49,9 @@ pnpm.cmd start
 ## 4. 换成自己的活动
 
 先下载模板，再填写活动 ID、版本、带 UTC 偏移的起止时间、等级门槛、每日代币、奖励价格和兑换次数。公告中的时间建议写上时区。只有确认配置涵盖所有适用的免费代币来源时，才把 `free_sources_complete` 设为 `true`。上线前结合证据、待确认项和覆盖缺口完成复核。
+
+## 5. 用两种不同的活动练习
+
+**Night Market Banner · 跨年窗口与同句两处冲突。** 上传[夜市公告](night-market-announcement.txt)和 [r4 配置](night-market-settings-r4.json)。公告最后一行同时承诺了 45 枚 Market Tickets 和每账号 2 次兑换，r4 分别配置为 50 枚和 3 次。两张冲突卡会引用同一句话。上传 [r5 配置](night-market-settings-r5.json)后复检，两处冲突都应解决。时间检查按跨年的实际时刻核对。
+
+**Coral Voyage · 跨夏令时及免费来源待确认。** 上传[珊瑚航行公告](coral-voyage-announcement.txt)和[活动配置](coral-voyage-settings.json)。洛杉矶本地的赚取窗口跨过夏令时切换，UTC 偏移从 `-08:00` 变为 `-07:00`。起止时间与 36 枚兑换价均可核对。每日任务共 35 枚，配置暂时缺少免费来源完整性说明。点 **Answer clarification**，选 **Yes, all sources are listed** 并提交后，奖励卡会显示差 1 枚。

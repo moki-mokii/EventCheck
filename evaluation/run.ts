@@ -6,23 +6,29 @@ import { performance } from 'node:perf_hooks'
 import { api } from '../server/api.ts'
 import { hasKey } from '../server/deepseek.ts'
 import type { Kind } from '../server/claims.ts'
-import type { Report, Status } from '../server/review.ts'
+import type { Clarification, Report, Status } from '../server/review.ts'
 import type { Field, Settings } from '../server/settings.ts'
 
-type Expected = { line: number, kind: Kind, status: Status, fields: Field[], math?: string }
-type Case = { id: string, group: 'conflict' | 'consistent', announcement: string, overrides?: Partial<Settings>, checks: Expected[] }
+type Expected = {
+  line: number, kind: Kind, status: Status, fields: Field[], math?: string,
+  conditionLine?: number, previewPrice?: number | null, clarification?: Clarification,
+}
+type Case = {
+  id: string, group: 'conflict' | 'consistent' | 'pending', announcement: string,
+  overrides?: Partial<Settings>, omit?: Field[], checks: Expected[],
+}
 type Failure = {
   kind: 'no-verified-claims' | 'execution-failure', httpStatus: number | null, message: string,
   findings?: never, expected?: never, coverageGaps?: never,
 }
 
-const destination = process.argv[2]
-if (!destination) throw new Error('Usage: pnpm evaluate <result.json>')
+const [, , destination, fixturePath] = process.argv
+if (!destination) throw new Error('Usage: pnpm evaluate <result.json> [fixture.json]')
 if (!hasKey()) throw new Error('Configure the local DeepSeek key before running the live evaluation.')
-const fixture = await readFile(new URL('cases.json', import.meta.url))
+const fixture = await readFile(fixturePath ? resolve(fixturePath) : new URL('cases.json', import.meta.url))
 const { settings: base, cases }: { settings: Settings, cases: Case[] } = JSON.parse(fixture.toString())
 const digest = createHash('sha256')
-for (const file of ['api.ts', 'claims.ts', 'deepseek.ts', 'review.ts', 'settings.ts'])
+for (const file of ['announcement-time.ts', 'api.ts', 'claims.ts', 'deepseek.ts', 'review.ts', 'settings.ts'])
   digest.update((await readFile(new URL('../server/' + file, import.meta.url), 'utf8')).replace(/\r\n/g, '\n'))
 const engineSha256 = digest.digest('hex')
 
@@ -41,6 +47,7 @@ function failure(test: Case, outcome: Failure, elapsedMs: number | null) {
 
 async function run(test: Case) {
   const settings = { ...base, ...test.overrides }
+  for (const field of test.omit ?? []) Reflect.deleteProperty(settings, field)
   const timed = performance.now()
   const response = await fetch(reviewUrl, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -58,6 +65,8 @@ async function run(test: Case) {
     line: finding.claim.line, kind: finding.claim.kind, status: finding.status, quote: finding.claim.quote,
     settingsVersion: data.settings.version, fields: Object.fromEntries(finding.fields.map(field => [field, data.settings[field]])),
     math: finding.math, detail: finding.detail,
+    conditionLine: finding.condition?.line, previewPrice: finding.previewPrice ?? null,
+    clarification: finding.clarification, sourceMethod: finding.claim.sourceMethod,
     evidenceValid: finding.claim.quote.length > 0 && lines[finding.claim.line - 1]?.includes(finding.claim.quote) === true &&
       (!finding.condition || lines[finding.condition.line - 1]?.includes(finding.condition.quote) === true) &&
       data.settings.event_id === settings.event_id && data.settings.version === settings.version &&
@@ -67,7 +76,10 @@ async function run(test: Case) {
     line: check.line, kind: check.kind, status: check.status,
     matched: findings.some(finding => finding.line === check.line && finding.kind === check.kind &&
       finding.status === check.status && finding.evidenceValid && check.fields.every(field => Object.hasOwn(finding.fields, field)) &&
-      (check.math === undefined || finding.math === check.math)),
+      (check.math === undefined || finding.math === check.math) &&
+      (check.conditionLine === undefined || finding.conditionLine === check.conditionLine) &&
+      (check.previewPrice === undefined || finding.previewPrice === check.previewPrice) &&
+      (check.clarification === undefined || finding.clarification === check.clarification)),
   }))
   return { id: test.id, group: test.group, elapsedMs, outcome: {
     kind: 'report' as const, findings, expected, coverageGaps: data.gaps,
@@ -94,12 +106,20 @@ try {
 }
 
 const summary = {
+  cases: results.length,
+  completeCases: results.filter(result => result.outcome.expected?.every(item => item.matched) &&
+    !result.outcome.findings?.some(finding => finding.status === 'Conflict' && !result.outcome.expected?.some(expected =>
+      expected.status === 'Conflict' && expected.line === finding.line && expected.kind === finding.kind))).length,
+  matchedChecks: results.flatMap(result => result.outcome.expected ?? []).filter(item => item.matched).length,
+  expectedChecks: cases.reduce((total, item) => total + item.checks.length, 0),
   detectedConflictCases: results.filter(result => result.group === 'conflict' &&
     result.outcome.expected?.some(item => item.status === 'Conflict' && item.matched)).length,
   consistentCasesWithFalseAlarms: results.filter(result => result.group === 'consistent' &&
     result.outcome.findings?.some(item => item.status === 'Conflict')).length,
   completeConsistentCases: results.filter(result => result.group === 'consistent' &&
     result.outcome.expected?.every(item => item.matched) && !result.outcome.findings?.some(item => item.status !== 'Consistent')).length,
+  completePendingCases: results.filter(result => result.group === 'pending' &&
+    result.outcome.expected?.every(item => item.matched) && !result.outcome.findings?.some(item => item.status === 'Conflict')).length,
   casesWithNeedsConfirmation: results.filter(result => result.outcome.findings?.some(item => item.status === 'Needs Confirmation')).length,
   casesWithCoverageGaps: results.filter(result => result.outcome.coverageGaps?.length).length,
   casesWithoutVerifiedClaims: results.filter(result => result.outcome.kind === 'no-verified-claims').length,

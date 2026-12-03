@@ -1,0 +1,17 @@
+{
+  "event_id": "night-market",
+  "version": "r4",
+  "timezone": "Asia/Hong_Kong",
+  "earn_start": "2026-12-28T00:00:00+08:00",
+  "earn_end_exclusive": "2027-01-04T00:00:00+08:00",
+  "redeem_end_exclusive": "2027-01-05T20:00:00+08:00",
+  "eligible_min_level": 10,
+  "token_id": "market-ticket",
+  "initial_tokens": 1,
+  "daily_free_tokens": 7,
+  "free_sources_complete": true,
+  "reward_id": "night-market-banner",
+  "reward_name": "Night Market Banner",
+  "reward_cost": 50,
+  "max_redemptions": 3
+}

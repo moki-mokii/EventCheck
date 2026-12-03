@@ -1,0 +1,65 @@
+{
+  "settings": {
+    "event_id": "coral-voyage",
+    "version": "spring-1",
+    "timezone": "America/Los_Angeles",
+    "earn_start": "2027-03-12T00:00:00-08:00",
+    "earn_end_exclusive": "2027-03-19T00:00:00-07:00",
+    "redeem_end_exclusive": "2027-03-20T18:00:00-07:00",
+    "eligible_min_level": 8,
+    "token_id": "tide-medal",
+    "initial_tokens": 0,
+    "daily_free_tokens": 5,
+    "free_sources_complete": true,
+    "reward_id": "mariners-crest",
+    "reward_name": "Mariner's Crest",
+    "reward_cost": 34,
+    "max_redemptions": 2
+  },
+  "cases": [
+    {
+      "id": "H01", "group": "consistent",
+      "announcement": "Redemptions close at 6 PM America/Los_Angeles on March 20.",
+      "checks": [{ "line": 1, "kind": "redeem_end_exclusive", "status": "Consistent", "fields": ["redeem_end_exclusive"], "math": "2027-03-21T01:00:00.000Z compared with 2027-03-21T01:00:00.000Z" }]
+    },
+    {
+      "id": "H02", "group": "conflict",
+      "announcement": "You start the event with 2 Tide Medals.",
+      "checks": [{ "line": 1, "kind": "initial_tokens", "status": "Conflict", "fields": ["initial_tokens", "token_id"] }]
+    },
+    {
+      "id": "H03", "group": "pending",
+      "announcement": "You earn 5 Sun Shards per day.",
+      "checks": [{ "line": 1, "kind": "daily_free_tokens", "status": "Needs Confirmation", "fields": ["daily_free_tokens", "token_id"] }]
+    },
+    {
+      "id": "H04", "group": "conflict",
+      "announcement": "Redeem the Mariner's Crest for 36 Tide Medals (limit 1 per player).",
+      "checks": [
+        { "line": 1, "kind": "reward_cost", "status": "Conflict", "fields": ["reward_cost", "token_id"] },
+        { "line": 1, "kind": "max_redemptions", "status": "Conflict", "fields": ["max_redemptions"] }
+      ]
+    },
+    {
+      "id": "H05", "group": "pending",
+      "announcement": "Redemption closes on March 14 at 2:30 a.m. America/Los_Angeles.",
+      "checks": [{ "line": 1, "kind": "redeem_end_exclusive", "status": "Needs Confirmation", "fields": ["redeem_end_exclusive"] }]
+    },
+    {
+      "id": "H06", "group": "consistent",
+      "announcement": "Earning runs from March 12, 2027 at 12:00 a.m. America/Los_Angeles to March 19, 2027 at 12:00 a.m. America/Los_Angeles.",
+      "checks": [
+        { "line": 1, "kind": "earn_start", "status": "Consistent", "fields": ["earn_start"], "math": "2027-03-12T08:00:00.000Z compared with 2027-03-12T08:00:00.000Z" },
+        { "line": 1, "kind": "earn_end_exclusive", "status": "Consistent", "fields": ["earn_end_exclusive"], "math": "2027-03-19T07:00:00.000Z compared with 2027-03-19T07:00:00.000Z" }
+      ]
+    },
+    {
+      "id": "H07", "group": "pending",
+      "announcement": "After completing daily quests for all seven days, players can claim the Mariner’s Crest for free.\nA season pass is required to redeem.\nThe Mariner’s Crest costs 34 Tide Medals.",
+      "checks": [
+        { "line": 1, "kind": "reachability", "status": "Needs Confirmation", "fields": ["reward_cost"], "conditionLine": 2, "previewPrice": null },
+        { "line": 3, "kind": "reward_cost", "status": "Consistent", "fields": ["reward_cost"] }
+      ]
+    }
+  ]
+}
