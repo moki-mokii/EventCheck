@@ -1,0 +1,6 @@
+Event ID: ember-sprint
+Token earning lasts for three days.
+Redemption is open from Jan 12 at 10:00 HKT to Jan 13 at 00:00 HKT.
+Each completed daily quest grants 6 Embers.
+Complete daily quests on all event days to unlock the Ember Frame for free.
+The Ember Frame costs 17 Embers.

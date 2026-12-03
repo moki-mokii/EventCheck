@@ -11,6 +11,11 @@ export function evidenceLink(report: Report, finding: Finding, label?: string): 
   return { reportId: report.id, findingId: finding.claim.id, label: label ?? finding.title }
 }
 
+export function earlierFinding(report: Report, previous: Report | undefined, finding: Finding) {
+  const id = report.announcementChanged ? finding.previousClaimId : finding.claim.id
+  return previous?.findings.find(item => item.claim.id === id)
+}
+
 export function replyTo(question: string, report: Report, previous: Report | undefined, scope: string): Reply {
   const q = question.toLowerCase()
   const findings = scope ? report.findings.filter(f => f.claim.id === scope) : report.findings
@@ -23,14 +28,17 @@ export function replyTo(question: string, report: Report, previous: Report | und
       return { text: 'You are viewing ' + report.settings.version + '. Select a checked report for ' + target + ' to see its changes.' }
     if (!previous) return { text: report.settings.version + ' has no preceding report in this review.' }
     const changed = report.findings.filter(f => f.change === 'Resolved' || f.change === 'New Conflict')
+    const unmatched = previous.findings.filter(f => report.unmatchedConflicts?.includes(f.claim.id))
     return {
-      text: (report.changedFields.length ? 'Changed fields: ' + report.changedFields.map(field => '/' + field).join(', ') + '. ' : 'Settings fields are unchanged. ') +
-        (changed.length ? changed.map(f => f.change + ' — ' + f.title + '. ' + f.detail).join(' ') : 'No new or resolved conflicts.'),
-      links: changed.flatMap(f => {
-        const old = previous.findings.find(item => item.claim.id === f.claim.id)
+      text: (report.announcementChanged ? 'The announcement was rechecked with new text. ' : '') +
+        (report.changedFields.length ? 'Changed fields: ' + report.changedFields.map(field => '/' + field).join(', ') + '. ' : 'Settings fields are unchanged. ') +
+        (changed.length ? changed.map(f => f.change + ' — ' + f.title + '. ' + f.detail).join(' ') : 'No new or resolved conflicts.') +
+        (unmatched.length ? ' Check the earlier conflicts without a verified match in this version.' : ''),
+      links: [...changed.flatMap(f => {
+        const old = earlierFinding(report, previous, f)
         return [...(old ? [evidenceLink(previous, old, previous.settings.version + ' · ' + old.title)] : []),
           evidenceLink(report, f, report.settings.version + ' · ' + f.title)]
-      }),
+      }), ...unmatched.map(f => evidenceLink(previous, f, 'Earlier conflict · ' + f.title))],
     }
   }
   if (/\b(attention|still open|open items|unresolved|any conflicts|what.*(?:fix|review)|remaining)\b/.test(q) && !/\b(would|price|cost)\b/.test(q)) {
@@ -55,9 +63,12 @@ export function replyTo(question: string, report: Report, previous: Report | und
     return { text: 'You can preview a price of ' + finding.previewPrice + ' tokens. The preview uses the current report as its base.',
       links: [evidenceLink(report, finding)], action: { kind: 'preview', id: finding.claim.id, label: 'Preview Price at ' + finding.previewPrice } }
   }
-  if (/\b(?:upload|replace settings|change|set|lower|update|modify)\b/.test(q) && /\b(?:settings|config|price|cost|tokens?|version)\b/.test(q))
-    return { text: 'Make the revision in your source system, then upload the revised JSON to recheck the affected promises.',
-      action: { kind: 'revise', label: 'Upload Revised Settings' } }
+  if (/\b(?:upload|replace|change|set|lower|update|modify|revise)\b/.test(q) && /\b(?:settings|config|price|cost|tokens?|version|announcement)\b/.test(q))
+    return /\bannouncement\b/.test(q)
+      ? { text: 'Upload or paste the revised announcement to review the new text against the event settings.',
+        action: { kind: 'revise', label: 'Revise Announcement' } }
+      : { text: 'Make the revision in your source system, then upload the revised JSON to recheck the affected promises.',
+        action: { kind: 'revise', label: 'Upload Revised Settings' } }
   if (/\b(why|evidence|calculation|how|came from|come from|explain|source|reason|shortfall)\b/.test(q) || q === 'explain this finding') {
     const target = /\b(short|shortfall|available|earn|come from|calculation)\b/.test(q) ? 'reachability' :
       /\b(price|cost)\b/.test(q) ? 'reward_cost' : /\b(level|eligib\w*)\b/.test(q) ? 'eligibility' : undefined

@@ -1,11 +1,12 @@
-export const templateVersion = 'EventCheck Template 1.0'
+export const templateVersion = 'EventCheck Template 1.1'
 
 export const fields = {
   event_id: 'Stable ID shared by every revision of this event.',
   version: 'Settings revision, such as v1 or v2.',
   timezone: 'IANA time zone for the event, such as Asia/Hong_Kong.',
   earn_start: 'First earning day at local midnight, with a UTC offset.',
-  earn_end_exclusive: 'Local midnight after the seventh earning day, with a UTC offset.',
+  earn_end_exclusive: 'Local midnight after the last earning day, with a UTC offset.',
+  redeem_start: 'Optional redemption opening with a UTC offset. Defaults to earn_start.',
   redeem_end_exclusive: 'Exclusive redemption deadline with a UTC offset.',
   eligible_min_level: 'Minimum player level.',
   token_id: 'Stable token ID.',
@@ -29,9 +30,13 @@ export class ReviewError extends Error {
 }
 
 const numericFields = new Set<string>(['eligible_min_level', 'initial_tokens', 'daily_free_tokens', 'reward_cost', 'max_redemptions'])
-const dates = ['earn_start', 'earn_end_exclusive', 'redeem_end_exclusive'] as const
+const dates = ['earn_start', 'earn_end_exclusive', 'redeem_start', 'redeem_end_exclusive'] as const
 const stamp = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):(\d{2})(Z|[+-]\d{2}:\d{2})$/
 export const day = 86_400_000
+
+export function calendarDays(start: string, end: string) {
+  return (Date.parse(end.slice(0, 10)) - Date.parse(start.slice(0, 10))) / day
+}
 
 export function validZone(zone: string) {
   try { new Intl.DateTimeFormat('en', { timeZone: zone }); return !/^[+-]/.test(zone) }
@@ -55,14 +60,30 @@ export function localInstant(local: string, zone: string) {
   return matches.length === 1 ? matches[0] : undefined
 }
 
+function verifyUniqueFields(raw: string) {
+  const names = new Set<string>()
+  let depth = 0
+  for (const token of raw.matchAll(/"(?:\\.|[^"\\])*"|[{}\[\]]/g)) {
+    const value = token[0]
+    if (value === '{' || value === '[') depth++
+    else if (value === '}' || value === ']') depth--
+    else if (depth === 1 && /^\s*:/.test(raw.slice(token.index + value.length))) {
+      const name: string = JSON.parse(value)
+      if (names.has(name)) throw new ReviewError('/' + name + ': remove the duplicate field and keep one value.')
+      names.add(name)
+    }
+  }
+}
+
 export function readSettings(raw: unknown): Settings {
   if (typeof raw !== 'string' || raw.length > 25_000) throw new ReviewError('Paste a JSON settings object under 25,000 characters.')
   let input: Record<string, unknown>
   try { input = JSON.parse(raw.replace(/^\uFEFF/, '')) }
   catch { throw new ReviewError('Invalid JSON. Use double quotes for fields and remove trailing commas.') }
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ReviewError('Settings must be a JSON object.')
+  verifyUniqueFields(raw)
   for (const [key, value] of Object.entries(input)) {
-    if (!Object.hasOwn(fields, key)) throw new ReviewError(`/${key}: field is outside the 15-field template.`)
+    if (!Object.hasOwn(fields, key)) throw new ReviewError(`/${key}: field is outside the EventCheck template.`)
     if (numericFields.has(key)) {
       if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
         throw new ReviewError(`/${key}: use a non-negative JSON integer, for example 6.`)
@@ -86,15 +107,16 @@ export function readSettings(raw: unknown): Settings {
       throw new ReviewError(`/${field}: use a valid timestamp such as 2026-12-01T00:00:00+08:00.`)
     if (settings.timezone && localTime(instant, settings.timezone) !== wall)
       throw new ReviewError(`/${field}: the offset must match /timezone on that date.`)
-    if (field !== 'redeem_end_exclusive' && wall.slice(11) !== '00:00:00')
+    if ((field === 'earn_start' || field === 'earn_end_exclusive') && wall.slice(11) !== '00:00:00')
       throw new ReviewError(`/${field}: earning boundaries must be at local midnight.`)
   }
   if (settings.earn_start && settings.earn_end_exclusive &&
-      Date.parse(settings.earn_end_exclusive.slice(0, 10)) - Date.parse(settings.earn_start.slice(0, 10)) !== 7 * day)
-    throw new ReviewError('/earn_end_exclusive: use the local midnight exactly seven calendar days after /earn_start.')
-  if (settings.earn_end_exclusive && settings.redeem_end_exclusive &&
-      Date.parse(settings.redeem_end_exclusive) < Date.parse(settings.earn_end_exclusive))
-    throw new ReviewError('/redeem_end_exclusive: set it at or after the earning deadline.')
+      (calendarDays(settings.earn_start, settings.earn_end_exclusive) < 1 ||
+        Date.parse(settings.earn_start) >= Date.parse(settings.earn_end_exclusive)))
+    throw new ReviewError('/earn_end_exclusive: use a local midnight after /earn_start.')
+  const opening = settings.redeem_start ?? settings.earn_start
+  if (opening && settings.redeem_end_exclusive && Date.parse(opening) >= Date.parse(settings.redeem_end_exclusive))
+    throw new ReviewError('/redeem_end_exclusive: set it after /redeem_start, or after /earn_start when the opening defaults to it.')
   return settings
 }
 

@@ -184,3 +184,31 @@ test('unsupported month spellings and qualified token rewards stay in coverage g
   assert.ok(report.gaps.some(gap => gap.startsWith('Line 1')))
   assert.ok(report.gaps.some(gap => gap.startsWith('Line 2')))
 })
+
+test('a model can flag an evidence-bound reward prerequisite without blocking unrelated checks', () => {
+  const quote = 'Redemption is reserved for players who completed Chapter Two.'
+  const announcement = [eligibility, reach, quote, price].join('\n')
+  const extraction = verifyCandidates(announcement, [], [
+    { line: 3, quote, scope: 'reward' },
+    { line: 2, quote, scope: 'entry' },
+    { line: 3, quote: 'Redemption is reserved for players.', scope: 'reward' },
+  ])
+  const v1 = createReport({ announcement, settings: exampleSettings, extraction, mode: 'your' })
+  assert.deepEqual(v1.conditions, [{ line: 3, quote, scope: 'reward' }])
+  assert.equal(find(v1, 'eligibility').status, 'Consistent')
+  assert.equal(find(v1, 'reachability').status, 'Needs Confirmation')
+  assert.equal(find(v1, 'reachability').previewPrice, undefined)
+  const v2 = revise(v1, JSON.stringify({ ...exampleSettings, version: 'v2', reward_cost: 42 }))
+  assert.equal(find(v2, 'reward_cost').status, 'Conflict')
+  assert.equal(find(v2, 'reachability').condition?.quote, quote)
+})
+
+test('a model-proposed entry prerequisite also blocks a claim about reaching a reward', () => {
+  const quote = 'Entry is reserved for players who completed the prologue.'
+  const announcement = [eligibility, quote, reach, price].join('\n')
+  const report = createReport({ announcement, settings: exampleSettings, mode: 'your',
+    extraction: verifyCandidates(announcement, [], [{ line: 2, quote, scope: 'entry' }]) })
+  assert.equal(find(report, 'eligibility').condition?.quote, quote)
+  assert.equal(find(report, 'reachability').status, 'Needs Confirmation')
+  assert.equal(find(report, 'reward_cost').status, 'Consistent')
+})

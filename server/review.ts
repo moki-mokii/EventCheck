@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { Claim, Extraction, Kind, SourceQuote } from './claims.ts'
-import { fields, localInstant, localTime, matchEvent, readSettings, ReviewError, templateVersion, validZone } from './settings.ts'
+import { calendarDays, fields, localInstant, localTime, matchEvent, readSettings, ReviewError, templateVersion, validZone } from './settings.ts'
 import type { Settings, Field } from './settings.ts'
 
 export type Status = 'Consistent' | 'Conflict' | 'Needs Confirmation'
@@ -11,31 +11,41 @@ export type Finding = {
   claim: Claim, status: Status, title: string, detail: string, fields: Field[],
   math?: string, available?: number, required?: number, previewPrice?: number,
   clarification?: Clarification, related?: string, condition?: SourceQuote, change?: 'Resolved' | 'Still Open' | 'New Conflict',
+  previousClaimId?: string,
 }
-export type Mode = 'your' | 'sample' | 'demo'
+export type Mode = 'your' | 'sample' | 'local' | 'demo'
+export type ReviewActivity = {
+  action: 'live' | 'local' | 'revision' | 'materials' | 'clarification', model?: string, modelRequests: number, elapsedMs: number,
+}
 export type Report = {
   id: string, previousId?: string, number: number, checkedAt: string, mode: Mode,
   announcement: string, settings: Settings, findings: Finding[], gaps: string[],
   answers: Answers, changedFields: Field[], warnings: string[], rechecked: number, template: string,
   conditions?: SourceQuote[],
+  activity?: ReviewActivity,
+  announcementChanged?: boolean,
+  unmatchedConflicts?: string[],
 }
 export type Preview = { baseId: string, currentPrice: number, price: number, effects: { before: Finding, after: Finding }[] }
 
 const dependencies: Record<Kind, Field[]> = {
   earn_start: ['timezone', 'earn_start'],
   earn_end_exclusive: ['timezone', 'earn_end_exclusive'],
+  earn_days: ['timezone', 'earn_start', 'earn_end_exclusive'],
+  redeem_start: ['timezone', 'redeem_start', 'earn_start'],
   redeem_end_exclusive: ['timezone', 'redeem_end_exclusive'],
   eligibility: ['eligible_min_level'],
   initial_tokens: ['initial_tokens', 'token_id'],
   daily_free_tokens: ['daily_free_tokens', 'token_id'],
   reward_cost: ['reward_id', 'reward_name', 'reward_cost', 'token_id'],
   max_redemptions: ['reward_id', 'reward_name', 'max_redemptions'],
-  reachability: ['timezone', 'earn_start', 'earn_end_exclusive', 'redeem_end_exclusive', 'eligible_min_level',
+  reachability: ['timezone', 'earn_start', 'earn_end_exclusive', 'redeem_start', 'redeem_end_exclusive', 'eligible_min_level',
     'token_id', 'initial_tokens', 'daily_free_tokens', 'free_sources_complete', 'reward_id', 'reward_name', 'reward_cost', 'max_redemptions'],
 }
 
 const labels: Record<Kind, string> = {
-  earn_start: 'Earning start', earn_end_exclusive: 'Earning deadline', redeem_end_exclusive: 'Redemption deadline',
+  earn_start: 'Earning start', earn_end_exclusive: 'Earning deadline', earn_days: 'Earning duration',
+  redeem_start: 'Redemption opening', redeem_end_exclusive: 'Redemption deadline',
   eligibility: 'Player eligibility', initial_tokens: 'Starting balance', daily_free_tokens: 'Daily token earnings',
   reward_cost: 'Announced redemption price', max_redemptions: 'Redemption limit', reachability: 'Reward reachability',
 }
@@ -48,6 +58,40 @@ function matchesToken(announced: string, configured: string) {
   const name = normalizeName(announced)
   const id = normalizeName(configured)
   return /^tokens?$/.test(name) || name === id || name === id + 's' || name + 's' === id
+}
+
+function uniqueByKey<T>(items: Iterable<T>, key: (item: T) => string) {
+  const index = new Map<string, T | null>()
+  for (const item of items) {
+    const label = key(item)
+    index.set(label, index.has(label) ? null : item)
+  }
+  return index
+}
+
+function matchPreviousFindings(previous: Report, current: Claim[], settings: Settings) {
+  const matched = new Map<string, Finding>()
+  const remainingOld = new Map(previous.findings.map(finding => [finding.claim.id, finding]))
+  const remainingNew = new Map(current.map(claim => [claim.id, claim]))
+  const matchUnique = (key: (claim: Claim, settings: Settings) => string) => {
+    const oldGroups = uniqueByKey(remainingOld.values(), finding => key(finding.claim, previous.settings))
+    const newGroups = uniqueByKey(remainingNew.values(), claim => key(claim, settings))
+    for (const [group, claim] of newGroups) {
+      const before = oldGroups.get(group)
+      if (!claim || !before) continue
+      matched.set(claim.id, before)
+      remainingOld.delete(before.claim.id)
+      remainingNew.delete(claim.id)
+    }
+  }
+  matchUnique(claim => JSON.stringify([claim.kind, claim.quote]))
+  matchUnique((claim, inputs) => JSON.stringify([
+    claim.kind, claim.reward ? normalizeName(claim.reward) : undefined,
+    claim.currency ? normalizeName(inputs.token_id && matchesToken(claim.currency, inputs.token_id) ? inputs.token_id : claim.currency) : undefined,
+  ]))
+  return {
+    matched, unmatchedConflicts: [...remainingOld.values()].filter(f => f.status === 'Conflict').map(f => f.claim.id),
+  }
 }
 
 function announcedInstant(date: NonNullable<Claim['date']>, zone: string, expected: number): number | undefined {
@@ -71,26 +115,38 @@ function announcedInstant(date: NonNullable<Claim['date']>, zone: string, expect
   return instant === undefined ? undefined : instant - adjustment
 }
 
-function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim[] = [], condition?: SourceQuote): Finding {
+function taskDaysBeforeRedemptionCloses(settings: Settings, eventDays: number) {
+  const cutoff = Date.parse(settings.redeem_end_exclusive!)
+  if (cutoff >= Date.parse(settings.earn_end_exclusive!)) return { full: eventDays, possible: eventDays }
+  if (cutoff <= Date.parse(settings.earn_start!)) return { full: 0, possible: 0 }
+  const localCutoff = localTime(cutoff, settings.timezone!)
+  const full = calendarDays(settings.earn_start!, localCutoff)
+  // The template has one task per local day and no configured time of completion.
+  return { full, possible: full + (localCutoff.endsWith('T00:00:00') ? 0 : 1) }
+}
+
+function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim[] = [], conditions: SourceQuote[] = []): Finding {
   const { kind, value } = claim
-  const paths = dependencies[kind]
+  const paths = kind === 'redeem_start' && settings.redeem_start
+    ? dependencies[kind].filter(field => field !== 'earn_start') : dependencies[kind]
   const result = (status: Status, detail: string, extra?: Partial<Finding>): Finding =>
     ({ claim, status, title: labels[kind], detail, fields: paths, ...extra })
-  const missing = paths.filter(field => settings[field] === undefined && field !== 'free_sources_complete')
+  const missing = paths.filter(field => settings[field] === undefined && field !== 'free_sources_complete' && field !== 'redeem_start')
   if (missing.length) return result('Needs Confirmation', 'Supply ' + missing.map(field => '/' + field).join(', ') + ' in revised settings.')
   if (claim.reward && ![settings.reward_name, settings.reward_id].some(name => name && normalizeName(name) === normalizeName(claim.reward!)))
     return result('Needs Confirmation', 'The announced reward could not be matched to the reward in settings.')
   if (claim.currency && !matchesToken(claim.currency, settings.token_id!))
     return result('Needs Confirmation', 'The announcement uses "' + claim.currency + '" while settings identify "' + settings.token_id + '". Confirm they are the same currency.')
-  if (condition && (kind === 'eligibility' || kind === 'reachability'))
+  const condition = kind === 'eligibility' ? conditions.find(item => item.scope !== 'reward') : kind === 'reachability' ? conditions[0] : undefined
+  if (condition)
     return result('Needs Confirmation', 'The announcement includes a separate condition on line ' + condition.line + ' that the settings template cannot verify.', { condition })
-  if (kind === 'earn_start' || kind === 'earn_end_exclusive' || kind === 'redeem_end_exclusive') {
+  if (kind === 'earn_start' || kind === 'earn_end_exclusive' || kind === 'redeem_start' || kind === 'redeem_end_exclusive') {
     const date = claim.date!
     if (date.ambiguousMidnight)
       return result('Needs Confirmation', 'The announcement says "midnight". Specify the exact calendar date and use 00:00 with a time zone.')
     const zone = date.zone ?? answers.announcementZone?.value
     if (typeof zone !== 'string') return result('Needs Confirmation', 'Which time zone does the announcement use?', { clarification: 'announcementZone' })
-    const expected = Date.parse(settings[kind]!)
+    const expected = Date.parse((kind === 'redeem_start' ? settings.redeem_start ?? settings.earn_start : settings[kind])!)
     const announced = announcedInstant(date, zone, expected)
     if (announced === undefined) return result('Needs Confirmation', 'The announced date and time could not be resolved to a single instant.')
     const delta = (announced - expected) / 3_600_000
@@ -99,6 +155,14 @@ function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim
       ? result('Consistent', 'The announcement and settings refer to the same instant.', { math })
       : result('Conflict', 'The announcement is ' + Number(Math.abs(delta).toFixed(4)) + (Math.abs(delta) === 1 ? ' hour ' : ' hours ') +
         (delta > 0 ? 'later' : 'earlier') + ' than settings.', { math })
+  }
+  if (kind === 'earn_days') {
+    const actual = calendarDays(settings.earn_start!, settings.earn_end_exclusive!)
+    const startDate = settings.earn_start!.slice(0, 10)
+    const endDate = settings.earn_end_exclusive!.slice(0, 10)
+    return result(actual === value ? 'Consistent' : 'Conflict',
+      'Announcement: ' + value + ' earning days. Settings: ' + actual + ' earning days.',
+      { math: endDate + ' − ' + startDate + ' = ' + actual + ' calendar days' })
   }
   if (kind === 'eligibility') {
     const actual = settings.eligible_min_level!
@@ -113,17 +177,28 @@ function check(claim: Claim, settings: Settings, answers: Answers, claims: Claim
     const actual = settings[kind]!
     return result(actual === value ? 'Consistent' : 'Conflict', 'Announcement: ' + value + '. Settings: ' + actual + '.')
   }
-  const days = value!
-  if (days <= 0 || days > 7) return result('Conflict', 'The announcement promises ' + days + ' task days within a seven-day event.')
+  const eventDays = calendarDays(settings.earn_start!, settings.earn_end_exclusive!)
+  const days = claim.allDays ? eventDays : value!
+  if (days <= 0 || days > eventDays)
+    return result('Conflict', 'The announcement requires ' + days + ' task days. Settings allow ' + eventDays + ' earning days.')
   const eligibility = claims.find(item => item.kind === 'eligibility' && item.value! < settings.eligible_min_level!)
   const playerLevel = claim.level ?? eligibility?.value
   if (playerLevel !== undefined && playerLevel < settings.eligible_min_level!)
     return result('Conflict', 'The announced players start at level ' + playerLevel + ', while settings require level ' + settings.eligible_min_level + '.',
       { related: claim.level === undefined ? eligibility?.id : undefined })
   if (settings.max_redemptions === 0) return result('Conflict', 'Settings allow zero redemptions per player.')
-  const dateConflict = claims.find(item => item.date && check(item, settings, answers).status !== 'Consistent')
+  const dateConflict = claims.find(item => (item.date || (claim.allDays && item.kind === 'earn_days')) &&
+    check(item, settings, answers).status !== 'Consistent')
   if (dateConflict)
-    return result('Needs Confirmation', 'Resolve the linked announcement date before confirming that players can complete the reward path.', { related: dateConflict.id })
+    return result('Needs Confirmation', 'Resolve the linked timing claim before confirming that players can complete the reward path.', { related: dateConflict.id })
+  const taskWindow = taskDaysBeforeRedemptionCloses(settings, eventDays)
+  const requiredWindowDays = claim.anyDays ? eventDays : days
+  if (requiredWindowDays > taskWindow.possible)
+    return result('Conflict', claim.anyDays
+      ? 'Some earning days cannot be chosen because they fall after redemption closes.'
+      : 'The announcement requires ' + days + ' task days. At most ' + taskWindow.possible + ' earning days are available before redemption closes.')
+  if (requiredWindowDays > taskWindow.full)
+    return result('Needs Confirmation', 'Redemption closes partway through the last task day needed. Confirm when that day’s task can be completed.')
   const available = settings.initial_tokens! + days * settings.daily_free_tokens!
   const required = settings.reward_cost!
   if (!Number.isSafeInteger(available)) return result('Needs Confirmation', 'Token totals exceed the supported integer range.')
@@ -149,18 +224,26 @@ export function createReport(input: {
 }): Report {
   const { announcement, settings, extraction, mode, previous } = input
   const answers = input.answers ?? {}
+  const comparison = previous && previous.announcement !== announcement
+    ? matchPreviousFindings(previous, extraction.claims, settings) : undefined
   const changedFields = (Object.keys(fields) as Field[]).filter(field => !previous || previous.settings[field] !== settings[field])
-  const prior = new Map(previous?.findings.map(finding => [finding.claim.id, finding]))
+  const prior = comparison?.matched ?? new Map(previous?.findings.map(finding => [finding.claim.id, finding]))
   let rechecked = 0
   const findings = extraction.claims.map(claim => {
     const before = prior.get(claim.id)
     const answerChanged = previous && ((dependencies[claim.kind].includes('timezone') &&
       answers.announcementZone?.value !== previous.answers.announcementZone?.value) ||
       (claim.kind === 'reachability' && answers.freeSources?.value !== previous.answers.freeSources?.value))
-    const impacted = !before || answerChanged || changedFields.some(field => dependencies[claim.kind].includes(field))
+    const impacted = comparison || !before || answerChanged || changedFields.some(field => dependencies[claim.kind].includes(field) &&
+      !(claim.kind === 'redeem_start' && field === 'earn_start' && settings.redeem_start && previous?.settings.redeem_start))
     if (impacted) rechecked++
-    const after = impacted ? check(claim, settings, answers, extraction.claims, extraction.conditions?.[0]) : { ...before, change: undefined }
-    if (!before) return after
+    const after = impacted ? check(claim, settings, answers, extraction.claims, extraction.conditions)
+      : { ...before, change: undefined, previousClaimId: undefined }
+    if (!before) {
+      if (comparison && after.status === 'Conflict') after.change = 'New Conflict'
+      return after
+    }
+    if (comparison) after.previousClaimId = before.claim.id
     if (before.status === 'Conflict') after.change = after.status === 'Consistent' ? 'Resolved' : 'Still Open'
     else if (after.status === 'Conflict') after.change = 'New Conflict'
     return after
@@ -172,7 +255,7 @@ export function createReport(input: {
     ? ['Settings changed while retaining revision ' + settings.version + '. Verify the source version.'] : []
   return { id: randomUUID(), previousId: previous?.id, checkedAt: new Date().toISOString(), number: input.number ?? (previous?.number ?? 0) + 1,
     announcement, settings, findings, gaps: extraction.gaps, mode, answers, changedFields, warnings, rechecked, template: templateVersion,
-    conditions: extraction.conditions }
+    conditions: extraction.conditions, announcementChanged: comparison ? true : undefined, unmatchedConflicts: comparison?.unmatchedConflicts }
 }
 
 function continueReview(previous: Report, settings: Settings, answers: Answers, number?: number) {
@@ -181,13 +264,18 @@ function continueReview(previous: Report, settings: Settings, answers: Answers, 
   }, mode: previous.mode, previous, answers, number })
 }
 
-export function revise(previous: Report, raw: unknown, number?: number) {
+export function readRevisionSettings(previous: Report, raw: unknown) {
   const settings = readSettings(raw)
   if (settings.event_id !== previous.settings.event_id) throw new ReviewError('Upload settings for event ID "' + previous.settings.event_id + '".')
+  return settings
+}
+
+export function revise(previous: Report, raw: unknown, number?: number) {
+  const settings = readRevisionSettings(previous, raw)
   matchEvent(previous.announcement, settings)
   const answers = { ...previous.answers }
   const sourceContext: Field[] = ['free_sources_complete', 'initial_tokens', 'daily_free_tokens', 'token_id',
-    'eligible_min_level', 'timezone', 'earn_start', 'earn_end_exclusive', 'redeem_end_exclusive']
+    'eligible_min_level', 'timezone', 'earn_start', 'earn_end_exclusive', 'redeem_start', 'redeem_end_exclusive']
   if (sourceContext.some(field => settings[field] !== previous.settings[field]))
     delete answers.freeSources
   return continueReview(previous, settings, answers, number)
@@ -208,5 +296,5 @@ export function preview(report: Report, id: string): Preview {
   const hypothetical = { ...report.settings, reward_cost: price }
   const claims = report.findings.map(f => f.claim)
   return { baseId: report.id, currentPrice, price, effects: report.findings.filter(f => f.fields.includes('reward_cost'))
-    .map(before => ({ before, after: check(before.claim, hypothetical, report.answers, claims, report.conditions?.[0]) })) }
+    .map(before => ({ before, after: check(before.claim, hypothetical, report.answers, claims, report.conditions) })) }
 }

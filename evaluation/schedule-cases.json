@@ -1,0 +1,97 @@
+{
+  "settings": {
+    "event_id": "ember-sprint",
+    "version": "r1",
+    "timezone": "Asia/Hong_Kong",
+    "earn_start": "2027-01-09T00:00:00+08:00",
+    "earn_end_exclusive": "2027-01-12T00:00:00+08:00",
+    "redeem_start": "2027-01-12T10:00:00+08:00",
+    "redeem_end_exclusive": "2027-01-13T00:00:00+08:00",
+    "eligible_min_level": 5,
+    "token_id": "ember",
+    "initial_tokens": 0,
+    "daily_free_tokens": 6,
+    "free_sources_complete": true,
+    "reward_id": "ember-frame",
+    "reward_name": "Ember Frame",
+    "reward_cost": 18,
+    "max_redemptions": 1
+  },
+  "cases": [
+    {
+      "id": "W01", "group": "consistent",
+      "announcement": "Token earning lasts for three days.\nComplete the daily quests on every event day to unlock the Ember Frame for free.",
+      "checks": [
+        { "line": 1, "kind": "earn_days", "status": "Consistent", "fields": ["earn_start", "earn_end_exclusive"], "math": "2027-01-12 − 2027-01-09 = 3 calendar days" },
+        { "line": 2, "kind": "reachability", "status": "Consistent", "fields": ["reward_cost"], "math": "0 + 3 × 6 = 18" }
+      ]
+    },
+    {
+      "id": "W02", "group": "consistent",
+      "announcement": "Redemption is open from Jan 12 at 10:00 HKT to Jan 13 at 00:00 HKT.",
+      "checks": [
+        { "line": 1, "kind": "redeem_start", "status": "Consistent", "fields": ["redeem_start"], "math": "2027-01-12T02:00:00.000Z compared with 2027-01-12T02:00:00.000Z" },
+        { "line": 1, "kind": "redeem_end_exclusive", "status": "Consistent", "fields": ["redeem_end_exclusive"] }
+      ]
+    },
+    {
+      "id": "W03", "group": "conflict",
+      "announcement": "Token earning lasts for four days.\nFinish the daily missions on all earning days to claim the Ember Frame.",
+      "checks": [
+        { "line": 1, "kind": "earn_days", "status": "Conflict", "fields": ["earn_start", "earn_end_exclusive"] },
+        { "line": 2, "kind": "reachability", "status": "Needs Confirmation", "fields": ["reward_cost"], "previewPrice": null }
+      ]
+    },
+    {
+      "id": "W04", "group": "conflict",
+      "announcement": "Complete daily tasks for three days to redeem the Ember Frame.",
+      "overrides": { "redeem_start": "2027-01-09T00:00:00+08:00", "redeem_end_exclusive": "2027-01-11T00:00:00+08:00" },
+      "checks": [{ "line": 1, "kind": "reachability", "status": "Conflict", "fields": ["redeem_end_exclusive"], "previewPrice": null }]
+    },
+    {
+      "id": "W05", "group": "pending",
+      "announcement": "Complete daily tasks for three days to redeem the Ember Frame.",
+      "overrides": { "redeem_start": "2027-01-09T00:00:00+08:00", "redeem_end_exclusive": "2027-01-11T12:00:00+08:00" },
+      "checks": [{ "line": 1, "kind": "reachability", "status": "Needs Confirmation", "fields": ["redeem_end_exclusive"], "previewPrice": null }]
+    },
+    {
+      "id": "W06", "group": "conflict",
+      "announcement": "Complete the daily quests on any two event days to claim the Ember Frame.",
+      "overrides": { "redeem_start": "2027-01-09T00:00:00+08:00", "redeem_end_exclusive": "2027-01-11T00:00:00+08:00", "reward_cost": 12 },
+      "checks": [{ "line": 1, "kind": "reachability", "status": "Conflict", "fields": ["redeem_end_exclusive"], "previewPrice": null }]
+    },
+    {
+      "id": "W07", "group": "consistent",
+      "announcement": "You can earn event tokens for fourteen calendar days.\nFinish all fourteen daily missions to claim the Ember Frame for free.",
+      "overrides": { "earn_end_exclusive": "2027-01-23T00:00:00+08:00", "redeem_start": "2027-01-23T08:00:00+08:00", "redeem_end_exclusive": "2027-01-24T00:00:00+08:00", "reward_cost": 84 },
+      "checks": [
+        { "line": 1, "kind": "earn_days", "status": "Consistent", "fields": ["earn_end_exclusive"] },
+        { "line": 2, "kind": "reachability", "status": "Consistent", "fields": ["reward_cost"], "math": "0 + 14 × 6 = 84" }
+      ]
+    },
+    {
+      "id": "W08", "group": "consistent",
+      "announcement": "Token earning lasts for three calendar days.\nRedemption opens at 2027-03-16T13:00:00Z.",
+      "overrides": { "timezone": "America/New_York", "earn_start": "2027-03-13T00:00:00-05:00", "earn_end_exclusive": "2027-03-16T00:00:00-04:00", "redeem_start": "2027-03-16T09:00:00-04:00", "redeem_end_exclusive": "2027-03-17T00:00:00-04:00" },
+      "checks": [
+        { "line": 1, "kind": "earn_days", "status": "Consistent", "fields": ["timezone", "earn_start", "earn_end_exclusive"], "math": "2027-03-16 − 2027-03-13 = 3 calendar days" },
+        { "line": 2, "kind": "redeem_start", "status": "Consistent", "fields": ["redeem_start"] }
+      ]
+    },
+    {
+      "id": "W09", "group": "consistent",
+      "announcement": "The exchange shop opens Jan 12 at 10:00 HKT.",
+      "omit": ["earn_start"],
+      "checks": [{ "line": 1, "kind": "redeem_start", "status": "Consistent", "fields": ["redeem_start"] }]
+    },
+    {
+      "id": "W10", "group": "consistent",
+      "announcement": "The Ember Frame costs 1,200 Embers.\nComplete daily tasks on all event days to redeem the Ember Frame for free.",
+      "overrides": { "daily_free_tokens": 400, "reward_cost": 1200 },
+      "checks": [
+        { "line": 1, "kind": "reward_cost", "status": "Consistent", "fields": ["reward_cost", "token_id"] },
+        { "line": 2, "kind": "reachability", "status": "Consistent", "fields": ["reward_cost"], "math": "0 + 3 × 400 = 1200" }
+      ]
+    }
+  ]
+}

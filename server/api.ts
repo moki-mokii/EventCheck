@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { verifyLocally } from './claims.ts'
 import { extractClaims, hasKey } from './deepseek.ts'
 import { exampleAnnouncement, exampleSettings } from './examples.ts'
 import recordedDemo from './recorded-demo.json' with { type: 'json' }
-import { clarify, createReport, preview, revise } from './review.ts'
-import type { Report } from './review.ts'
+import { clarify, createReport, preview, readRevisionSettings, revise } from './review.ts'
+import type { Report, ReviewActivity } from './review.ts'
 import { fields, matchEvent, readSettings, ReviewError, templateVersion } from './settings.ts'
 
 type Session = { reports: Map<string, Report>, active: string | undefined, number: number, busy: boolean, touched: number }
@@ -50,6 +51,19 @@ async function body(req: IncomingMessage) {
   throw new ReviewError('Expected a valid JSON object.')
 }
 
+function readAnnouncement(value: unknown) {
+  if (typeof value !== 'string' || !value.trim() || value.length > 20_000)
+    throw new ReviewError('Enter an English announcement of 1 to 20,000 characters.')
+  return value.replace(/\r\n/g, '\n')
+}
+
+async function verifiedExtraction(announcement: string, local: boolean) {
+  const extracted = local ? { result: verifyLocally(announcement), model: undefined, requests: 0 } : await extractClaims(announcement)
+  if (!extracted.result.claims.length)
+    throw new ReviewError('No verifiable claims were found. ' + extracted.result.gaps.join(' '), 422)
+  return extracted
+}
+
 export async function api(req: IncomingMessage, res: ServerResponse) {
   try {
     if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(req.headers.host ?? ''))
@@ -77,23 +91,37 @@ export async function api(req: IncomingMessage, res: ServerResponse) {
     const number = session.number + 1
     session.busy = true
     try {
+      const started = performance.now()
+      let activity: Omit<ReviewActivity, 'elapsedMs'> = { action: route === '/api/revise' ? 'revision' : 'clarification', modelRequests: 0 }
       let report: Report
       if (route === '/api/review') {
         const sample = input.mode === 'sample'
-        const announcement = sample ? exampleAnnouncement : input.announcement
+        const local = input.mode === 'local'
+        const announcement = readAnnouncement(sample ? exampleAnnouncement : input.announcement)
         const settings = readSettings(sample ? JSON.stringify(exampleSettings) : input.settings)
-        if (typeof announcement !== 'string' || !announcement.trim() || announcement.length > 20_000)
-          throw new ReviewError('Enter an English announcement of 1 to 20,000 characters.')
         matchEvent(announcement, settings)
-        const extraction = await extractClaims(announcement)
-        if (!extraction.claims.length) throw new ReviewError('No verifiable claims were found. ' + extraction.gaps.join(' '), 422)
-        report = createReport({ announcement, settings, extraction, mode: sample ? 'sample' : 'your', number })
+        const { result: extraction, model, requests } = await verifiedExtraction(announcement, local)
+        report = createReport({ announcement, settings, extraction, mode: local ? 'local' : sample ? 'sample' : 'your', number })
+        activity = { action: local ? 'local' : 'live', model, modelRequests: requests }
       } else {
         if (!base || base.id !== session.active) throw new ReviewError('Switch to the current report to recheck.', 409)
-        if (route === '/api/revise') report = revise(base, input.settings, number)
-        else if (input.kind === 'announcementZone' || input.kind === 'freeSources') report = clarify(base, input.kind, input.value, number)
+        if (route === '/api/revise') {
+          const announcement = input.announcement === undefined ? base.announcement : readAnnouncement(input.announcement)
+          if (announcement !== base.announcement) {
+            const local = base.mode === 'local'
+            const settings = input.settings === undefined ? base.settings : readRevisionSettings(base, input.settings)
+            matchEvent(announcement, settings)
+            const { result: extraction, model, requests } = await verifiedExtraction(announcement, local)
+            report = createReport({ announcement, settings, extraction, mode: local ? 'local' : 'your', previous: base, number })
+            activity = { action: 'materials', model, modelRequests: requests }
+          } else {
+            if (input.settings === undefined) throw new ReviewError('Provide revised settings or change the announcement.')
+            report = revise(base, input.settings, number)
+          }
+        } else if (input.kind === 'announcementZone' || input.kind === 'freeSources') report = clarify(base, input.kind, input.value, number)
         else throw new ReviewError('Unknown clarification.')
       }
+      report.activity = { ...activity, elapsedMs: Math.round(performance.now() - started) }
       session.active = report.id
       session.number = number
       session.reports.set(report.id, report)

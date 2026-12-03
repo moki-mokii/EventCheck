@@ -1,0 +1,18 @@
+{
+  "event_id": "ember-sprint",
+  "version": "r2",
+  "timezone": "Asia/Hong_Kong",
+  "earn_start": "2027-01-09T00:00:00+08:00",
+  "earn_end_exclusive": "2027-01-12T00:00:00+08:00",
+  "redeem_start": "2027-01-09T00:00:00+08:00",
+  "redeem_end_exclusive": "2027-01-11T12:00:00+08:00",
+  "eligible_min_level": 5,
+  "token_id": "ember",
+  "initial_tokens": 0,
+  "daily_free_tokens": 6,
+  "free_sources_complete": true,
+  "reward_id": "ember-frame",
+  "reward_name": "Ember Frame",
+  "reward_cost": 12,
+  "max_redemptions": 1
+}

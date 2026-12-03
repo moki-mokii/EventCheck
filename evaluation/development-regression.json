@@ -1,0 +1,89 @@
+{
+  "engineSha256": "2181e6f9cedbbffc1d7850989293db9291a0b56f4e3d9375f2ffe8b7132d5ff2",
+  "suites": [
+    {
+      "fixture": "cases.json",
+      "timestamp": "2026-12-03T15:28:37.966Z",
+      "model": "deepseek-flash",
+      "fixtureSha256": "a10c82245b24aecd776d305cfd3d94471692351e8f5b896d9a5acd923e57eaf7",
+      "summary": {
+        "cases": 20,
+        "completeCases": 20,
+        "matchedChecks": 22,
+        "expectedChecks": 22,
+        "detectedConflictCases": 10,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 10,
+        "completePendingCases": 0,
+        "casesWithNeedsConfirmation": 0,
+        "casesWithCoverageGaps": 0,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    },
+    {
+      "fixture": "expanded-cases.json",
+      "timestamp": "2026-12-03T15:28:48.093Z",
+      "model": "deepseek-flash",
+      "fixtureSha256": "36dccab8e86692375d73c479227005f79a88ad07b967cffd596dd590174782c7",
+      "summary": {
+        "cases": 14,
+        "completeCases": 14,
+        "matchedChecks": 17,
+        "expectedChecks": 17,
+        "detectedConflictCases": 5,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 5,
+        "completePendingCases": 4,
+        "casesWithNeedsConfirmation": 4,
+        "casesWithCoverageGaps": 1,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    },
+    {
+      "fixture": "holdout-cases.json",
+      "timestamp": "2026-12-03T15:28:53.678Z",
+      "model": "deepseek-flash",
+      "fixtureSha256": "dacd8e760a459b385da032aace9d23251d8a4ed9932877b84b57fa01faef14a4",
+      "summary": {
+        "cases": 7,
+        "completeCases": 7,
+        "matchedChecks": 10,
+        "expectedChecks": 10,
+        "detectedConflictCases": 2,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 2,
+        "completePendingCases": 3,
+        "casesWithNeedsConfirmation": 3,
+        "casesWithCoverageGaps": 1,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    },
+    {
+      "fixture": "schedule-cases.json",
+      "timestamp": "2026-12-03T15:29:00.378Z",
+      "model": "deepseek-flash",
+      "fixtureSha256": "2fbea87b7f90a937058e8b94452071dfb38883e0e10c12f632af7dadc4d12030",
+      "summary": {
+        "cases": 10,
+        "completeCases": 10,
+        "matchedChecks": 16,
+        "expectedChecks": 16,
+        "detectedConflictCases": 3,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 6,
+        "completePendingCases": 1,
+        "casesWithNeedsConfirmation": 2,
+        "casesWithCoverageGaps": 0,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    }
+  ]
+}

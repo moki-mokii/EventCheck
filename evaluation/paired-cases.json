@@ -1,0 +1,64 @@
+[
+  {
+    "id": "P01", "name": "Price change and stale announcement",
+    "announcement": "Complete the daily tasks for seven days to claim the Aurora Crest for free.\nThe Aurora Crest costs 39 tokens.",
+    "before": {},
+    "after": { "reward_cost": 38 },
+    "checks": [
+      { "line": 1, "kind": "reachability", "fields": ["initial_tokens", "daily_free_tokens", "free_sources_complete", "reward_cost"], "before": "Conflict", "after": "Consistent", "available": 38 },
+      { "line": 2, "kind": "reward_cost", "fields": ["reward_cost"], "before": "Consistent", "after": "Conflict" }
+    ]
+  },
+  {
+    "id": "P02", "name": "Price and cap on one line",
+    "announcement": "Redeem the Aurora Crest for 38 Glow Tokens (limit 2 per account).",
+    "before": {},
+    "after": { "reward_cost": 38, "max_redemptions": 2 },
+    "checks": [
+      { "line": 1, "kind": "reward_cost", "fields": ["reward_cost", "token_id"], "before": "Conflict", "after": "Consistent" },
+      { "line": 1, "kind": "max_redemptions", "fields": ["max_redemptions"], "before": "Conflict", "after": "Consistent" }
+    ]
+  },
+  {
+    "id": "P03", "name": "One-day shift of earning window",
+    "announcement": "Earning runs from February 13, 2027 at 00:00 HKT to February 20, 2027 at 00:00 HKT.",
+    "before": {},
+    "after": { "earn_start": "2027-02-14T00:00:00+08:00", "earn_end_exclusive": "2027-02-21T00:00:00+08:00" },
+    "checks": [
+      { "line": 1, "kind": "earn_start", "fields": ["earn_start"], "before": "Consistent", "after": "Conflict", "announcedUtc": "2027-02-12T16:00:00.000Z" },
+      { "line": 1, "kind": "earn_end_exclusive", "fields": ["earn_end_exclusive"], "before": "Consistent", "after": "Conflict", "announcedUtc": "2027-02-19T16:00:00.000Z" }
+    ]
+  },
+  {
+    "id": "P04", "name": "Token grant and minimum level",
+    "announcement": "Level 10 and above can join.\nEach completed daily task awards 5 free tokens.",
+    "before": {},
+    "after": { "eligible_min_level": 15, "daily_free_tokens": 4 },
+    "checks": [
+      { "line": 1, "kind": "eligibility", "fields": ["eligible_min_level"], "before": "Consistent", "after": "Conflict" },
+      { "line": 2, "kind": "daily_free_tokens", "fields": ["daily_free_tokens"], "before": "Consistent", "after": "Conflict" }
+    ]
+  },
+  {
+    "id": "P05", "name": "Entry prerequisite outside settings",
+    "announcement": "Level 10 and above can join.\nEntry is reserved for players who completed the prologue.\nFinish all seven daily missions to claim the Aurora Crest for free.\nThe Aurora Crest costs 39 tokens.",
+    "before": { "daily_free_tokens": 6 },
+    "after": { "reward_cost": 40 },
+    "checks": [
+      { "line": 1, "kind": "eligibility", "fields": ["eligible_min_level"], "before": "Needs Confirmation", "after": "Needs Confirmation", "conditionLine": 2 },
+      { "line": 3, "kind": "reachability", "fields": ["reward_cost"], "before": "Needs Confirmation", "after": "Needs Confirmation", "conditionLine": 2 },
+      { "line": 4, "kind": "reward_cost", "fields": ["reward_cost"], "before": "Consistent", "after": "Conflict" }
+    ]
+  },
+  {
+    "id": "P06", "name": "Reward-only prerequisite outside settings",
+    "announcement": "Level 10 and above can join.\nFinish all seven daily missions to claim the Aurora Crest for free.\nRedemption is reserved for players who completed Chapter Two.\nThe Aurora Crest costs 39 tokens.",
+    "before": { "daily_free_tokens": 6 },
+    "after": { "reward_cost": 40 },
+    "checks": [
+      { "line": 1, "kind": "eligibility", "fields": ["eligible_min_level"], "before": "Consistent", "after": "Consistent" },
+      { "line": 2, "kind": "reachability", "fields": ["reward_cost"], "before": "Needs Confirmation", "after": "Needs Confirmation", "conditionLine": 3 },
+      { "line": 4, "kind": "reward_cost", "fields": ["reward_cost"], "before": "Consistent", "after": "Conflict" }
+    ]
+  }
+]

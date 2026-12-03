@@ -1,6 +1,6 @@
 # EventCheck 中文使用教程
 
-EventCheck 用于上线前对照一份英文活动公告和一份 JSON 配置。当前模板覆盖七天活动、一个玩家群体、一种代币和一项固定奖励。界面使用英文。
+EventCheck 用于上线前对照一份英文活动公告和一份 JSON 配置。当前模板支持不同活动时长、独立兑换窗口、一个玩家群体、一种代币和一项固定奖励。界面使用英文。
 
 ## 1. 在 Windows 启动
 
@@ -24,9 +24,9 @@ pnpm.cmd start
 
 1. 在 **New review** 页面，把英文公告粘贴到 **Announcement**，或用 **Upload TXT** 选文件。建议一条承诺占一个完整句子，每句单独一行。
 2. 将配置粘贴到 **Event settings**，或用 **Upload JSON** 选文件。**Download Example JSON** 可下载模板，**Settings field reference** 可展开字段说明。`event_id` 和 `version` 必填。如果公告写了活动 ID，两份材料的 ID 需要一致。
-3. 点击 **Run Review**。报告中的 **Conflict** 表示公告和配置存在冲突，**Consistent** 表示现有证据支持该承诺，**Needs Confirmation** 表示需要补充信息。**Coverage gaps** 显示没能完成核验的原文。
+3. 点击 **Run Review** 做实时审核，或点击 **Run Local Review** 完全在本机审核已支持的写法。报告中的 **Conflict** 表示公告和配置存在冲突，**Consistent** 表示现有证据支持该承诺，**Needs Confirmation** 表示需要补充信息。**Coverage gaps** 显示没能完成核验的原文。
 4. 点击 **View evidence** 查原句、配置字段、版本和适用的算式。也可以在 **Ask EventCheck** 输入 `Where did the 42 come from?`、`What still needs attention?` 或 `What changed?`。
-5. 如果修改了同一活动的配置，在当前报告点击 **Upload Revised Settings**，选好文件后点击 **Recheck settings**。**History** 可查看旧报告，**Copy QA Summary** 可复制当前报告的核对摘要。如果修改了公告文字，回到 **New review** 提交新公告和配置。
+5. 修改同一活动配置时，点击 **Upload Revised Settings**。如果公告也改了，点击 **Revise Announcement**，可以同时上传两份新版材料。留空的一项沿用当前报告的输入。**History** 保留旧报告，**Copy QA Summary** 可复制核对摘要。
 
 ## 3. 三组可直接上传的示例
 
@@ -55,3 +55,5 @@ pnpm.cmd start
 **Night Market Banner · 跨年窗口与同句两处冲突。** 上传[夜市公告](night-market-announcement.txt)和 [r4 配置](night-market-settings-r4.json)。公告最后一行同时承诺了 45 枚 Market Tickets 和每账号 2 次兑换，r4 分别配置为 50 枚和 3 次。两张冲突卡会引用同一句话。上传 [r5 配置](night-market-settings-r5.json)后复检，两处冲突都应解决。时间检查按跨年的实际时刻核对。
 
 **Coral Voyage · 跨夏令时及免费来源待确认。** 上传[珊瑚航行公告](coral-voyage-announcement.txt)和[活动配置](coral-voyage-settings.json)。洛杉矶本地的赚取窗口跨过夏令时切换，UTC 偏移从 `-08:00` 变为 `-07:00`。起止时间与 36 枚兑换价均可核对。每日任务共 35 枚，配置暂时缺少免费来源完整性说明。点 **Answer clarification**，选 **Yes, all sources are listed** 并提交后，奖励卡会显示差 1 枚。
+
+**Ember Sprint · 三天活动、提前关闭兑换与联合复检。** 先上传 [r1 公告](ember-sprint-announcement-r1.txt)和 [r1 配置](ember-sprint-settings-r1.json)，报告应指出公告价格 17 枚、配置 18 枚。随后通过 **Revise Announcement** 同时提交 [r2 公告](ember-sprint-announcement-r2.txt)和 [r2 配置](ember-sprint-settings-r2.json)。r2 仅要求完成两天任务，且兑换在第三天中午关闭。报告应显示 1 个冲突解决，旧报价证据仍可从 r2 的发现卡跳回。这个例子可以用 **Run Local Review** 离线走完。

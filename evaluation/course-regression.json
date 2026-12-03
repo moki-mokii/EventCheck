@@ -1,0 +1,66 @@
+{
+  "model": "deepseek-flash",
+  "engineSha256": "6790584f66199d2eedc96d09e898093b02258c3dce9539da9c81a4151f7ce1fc",
+  "suites": [
+    {
+      "suite": "Aurora Crest",
+      "timestamp": "2026-12-03T14:50:35.028Z",
+      "fixtureSha256": "a10c82245b24aecd776d305cfd3d94471692351e8f5b896d9a5acd923e57eaf7",
+      "summary": {
+        "cases": 20,
+        "completeCases": 20,
+        "matchedChecks": 22,
+        "expectedChecks": 22,
+        "detectedConflictCases": 10,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 10,
+        "completePendingCases": 0,
+        "casesWithNeedsConfirmation": 0,
+        "casesWithCoverageGaps": 0,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    },
+    {
+      "suite": "Night Market",
+      "timestamp": "2026-12-03T14:50:50.105Z",
+      "fixtureSha256": "36dccab8e86692375d73c479227005f79a88ad07b967cffd596dd590174782c7",
+      "summary": {
+        "cases": 14,
+        "completeCases": 14,
+        "matchedChecks": 17,
+        "expectedChecks": 17,
+        "detectedConflictCases": 5,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 5,
+        "completePendingCases": 4,
+        "casesWithNeedsConfirmation": 4,
+        "casesWithCoverageGaps": 1,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    },
+    {
+      "suite": "Coral Voyage",
+      "timestamp": "2026-12-03T14:50:57.123Z",
+      "fixtureSha256": "dacd8e760a459b385da032aace9d23251d8a4ed9932877b84b57fa01faef14a4",
+      "summary": {
+        "cases": 7,
+        "completeCases": 7,
+        "matchedChecks": 10,
+        "expectedChecks": 10,
+        "detectedConflictCases": 2,
+        "consistentCasesWithFalseAlarms": 0,
+        "completeConsistentCases": 2,
+        "completePendingCases": 3,
+        "casesWithNeedsConfirmation": 3,
+        "casesWithCoverageGaps": 1,
+        "casesWithoutVerifiedClaims": 0,
+        "executionFailures": 0,
+        "findingsWithInvalidEvidence": 0
+      }
+    }
+  ]
+}

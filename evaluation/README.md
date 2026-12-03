@@ -47,3 +47,31 @@ A full match requires each pre-specified check to agree with the finding's categ
 pnpm.cmd evaluate tmp/expanded.json evaluation/expanded-cases.json
 pnpm.cmd evaluate tmp/holdout.json evaluation/holdout-cases.json
 ```
+
+## Six paired workflows for the course demo
+
+Each [paired scenario](paired-cases.json) used one fixed announcement and two settings snapshots. The three runs used the same inputs. EventCheck used the actual workbench review and revision API. The local-rules control used the same verifier and recheck engine with model candidates and conditions removed. The prompted control sent the numbered announcement, the same settings and field definitions to the same DeepSeek model in each phase, using a QA prompt and a structured response. The expected answers were used only for scoring.
+
+| Method | Expected checks matched with evidence | Annotated conflicts with evidence | Extra prerequisites matched with evidence | Initial / revision model requests |
+| --- | ---: | ---: | ---: | ---: |
+| EventCheck | 28/28 | 10/10 | 6/6 | 6 / 0 |
+| Local rules only | 22/28 | 10/10 | 0/6 | 0 / 0 |
+| Same-model QA prompt | 21/28 | 9/10 | 0/6 | 6 / 6 |
+
+An evidence match checks the annotated status, original source line, traceable quotation, settings revision and selected field values. It also checks token amounts, UTC instants, or the additional prerequisite quotation for cases that specify them. The prompt-only run produced 7 unexpected conflict findings under these annotations. The paired comparison has one run per version and method, and the conflict-evidence margin versus that prompt was 10 percentage points. The recorded elapsed times cover software execution and provider latency. Human review time, external pilots and real-event accuracy remain open.
+
+Run `pnpm.cmd compare tmp/comparison.json` with a local DeepSeek key to reproduce the comparison. The [observed case records](paired-results.json) include method, version, evidence and timing.
+
+The course demo engine also completed [all 41 existing synthetic regression cases](course-regression.json). The two documented unsupported prerequisites remained marked for reviewer confirmation.
+
+## Variable schedules and materials revisions
+
+The [schedule fixtures](schedule-cases.json) cover three-day and fourteen-day events, a local calendar interval across daylight saving time, an explicit shop opening, a redemption cutoff at midnight or partway through a required task day, a promise that players can choose any day, and grouped token amounts such as 1,200.
+
+The updated engine matched 16/16 scheduled checks across 10 cases. All 41 earlier synthetic cases also matched their pre-specified checks. The [new schedule records](schedule-results.json) contain the observed findings, and the [full regression summary](development-regression.json) records the four suites and their fingerprints.
+
+In the browser, the [Ember Sprint upload files](../examples/README.md#5-用两种不同的活动练习) were exercised in live and offline mode. Both runs retained the active report after a mismatched event ID, then accepted a joint settings and announcement revision and an announcement-only revision. Evidence navigation still opened the old quotation after its line number moved. The offline run used neither a configured key nor an outbound connection.
+
+```powershell
+pnpm.cmd evaluate tmp/schedules.json evaluation/schedule-cases.json
+```

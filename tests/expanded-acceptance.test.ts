@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import expanded from '../evaluation/expanded-cases.json' with { type: 'json' }
 import holdout from '../evaluation/holdout-cases.json' with { type: 'json' }
+import schedules from '../evaluation/schedule-cases.json' with { type: 'json' }
 import { verifyCandidates } from '../server/claims.ts'
 import { createReport } from '../server/review.ts'
 import { readSettings } from '../server/settings.ts'
 import type { Field } from '../server/settings.ts'
 
-for (const suite of [expanded, holdout]) {
+for (const suite of [expanded, holdout, schedules]) {
   for (const item of suite.cases) {
     test('locally verify supported wording · ' + item.id, () => {
       const raw = { ...suite.settings, ...('overrides' in item ? item.overrides : undefined) }
