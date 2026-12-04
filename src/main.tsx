@@ -3,17 +3,19 @@ import type { FormEvent, ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Clarification, Finding, Preview, Report } from '../server/review.ts'
 import type { Field, Settings } from '../server/settings.ts'
+import { fields, templateVersion, workbenchApiVersion } from '../server/settings.ts'
 import { evidenceLink, replyTo } from './chat.ts'
 import type { EvidenceLink, Reply } from './chat.ts'
 import { activityLabel, displayedSetting, earlierFinding, htmlReport, modeLabel, reportFilename, reviewSummary, textReport } from './qa-report.ts'
 import './style.css'
 
 type Bootstrap = {
-  configured: boolean, fields: Record<Field, string>, templateVersion: string,
+  configured: boolean, fields: Record<Field, string>, templateVersion: string, apiVersion?: number,
   exampleSettings: Settings, exampleAnnouncement: string, reports: Report[], active?: string,
 }
 type Message = { question: string, answer: Reply }
 type View = 'draft' | 'report' | 'demo'
+type RevisionDraft = { mode: 'edit' | 'upload', settings: string, announcement: string }
 const statusClass = { Consistent: 'good', Conflict: 'bad', 'Needs Confirmation': 'pending' }
 const plural = (count: number, unit: string) => count + ' ' + unit + (count === 1 ? '' : 's')
 function downloadFile(content: string, mime: string, name: string) {
@@ -61,6 +63,19 @@ function Dialog({ title, children, close }: { title: string, children: ReactNode
   </dialog>
 }
 
+function ReviewMaterials({ announcement, settings }: { announcement: string, settings: Settings }) {
+  return <div className="input-grid review-materials">
+    <section>
+      <h3>Announcement</h3>
+      <pre className="announcement-text" role="region" aria-label="Announcement text" tabIndex={0}>{announcement}</pre>
+    </section>
+    <section>
+      <h3>Event settings</h3>
+      <pre role="region" aria-label="Event settings JSON" tabIndex={0}>{JSON.stringify(settings, null, 2)}</pre>
+    </section>
+  </div>
+}
+
 function App() {
   const [data, setData] = useState<Bootstrap>()
   const [reports, setReports] = useState<Report[]>([])
@@ -70,11 +85,12 @@ function App() {
   const [view, setView] = useState<View>('draft')
   const [announcement, setAnnouncement] = useState('')
   const [settings, setSettings] = useState('')
+  const [samplePreview, setSamplePreview] = useState(false)
   const [validation, setValidation] = useState<{ settings?: Settings, error?: string }>({})
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')
   const [notice, setNotice] = useState('')
-  const [revision, setRevision] = useState<{ settings: string, announcement: string }>()
+  const [revision, setRevision] = useState<RevisionDraft>()
   const [evidence, setEvidence] = useState<EvidenceLink>()
   const [whatIf, setWhatIf] = useState<Preview>()
   const [clarifying, setClarifying] = useState<Clarification>()
@@ -89,13 +105,23 @@ function App() {
   const previous = (view === 'demo' ? demos : reports).find(item => item.id === report?.previousId)
   const summary = report ? reviewSummary(report, previous) : undefined
   const current = reports.find(item => item.id === active)
-  const readOnly = report?.mode === 'demo' || report?.id !== active
+  const compatibleServer = data?.templateVersion === templateVersion && data.apiVersion === workbenchApiVersion
+  const readOnly = report?.mode === 'demo' || report?.id !== active || !compatibleServer
   const evidenceReport = [...reports, ...demos].find(item => item.id === evidence?.reportId)
   const retainedEvidence = summary?.earlier.find(item => item.source.id === evidence?.reportId &&
     item.finding.claim.id === evidence?.findingId)
   const selectedEvidence = evidenceReport ?? retainedEvidence?.source
   const evidenceFinding = evidenceReport?.findings.find(item => item.claim.id === evidence?.findingId) ?? retainedEvidence?.finding
   const chat = report ? messages[report.id] ?? [] : []
+  const currentSettingsJson = report ? JSON.stringify(report.settings, null, 2) : ''
+  const editedSettings = revision?.settings.trim()
+  const editedAnnouncement = revision?.announcement.replace(/\r\n/g, '\n')
+  const revisedSettings = editedSettings && (revision?.mode === 'upload' || editedSettings !== currentSettingsJson)
+    ? editedSettings : undefined
+  const revisedAnnouncement = editedAnnouncement?.trim() && editedAnnouncement !== report?.announcement
+    ? editedAnnouncement : undefined
+  const canRecheck = !!(revisedSettings || revisedAnnouncement) &&
+    (revision?.mode === 'upload' || !!(editedSettings && editedAnnouncement?.trim()))
 
   useEffect(() => {
     request<Bootstrap>('bootstrap').then(snapshot => {
@@ -104,13 +130,13 @@ function App() {
   }, [])
   useEffect(() => {
     setValidation({})
-    if (!settings.trim()) return
+    if (!compatibleServer || !settings.trim()) return
     let stale = false
     const timer = setTimeout(() => request<Settings>('validate', { settings }).then(checked => {
       if (!stale) setValidation({ settings: checked })
     }).catch(error => { if (!stale) setValidation({ error: detail(error) }) }), 180)
     return () => { stale = true; clearTimeout(timer) }
-  }, [settings])
+  }, [settings, compatibleServer])
   useEffect(() => { if (chat.length) chatEnd.current?.scrollIntoView({ block: 'nearest' }) }, [chat.length, selected])
 
   function show(next: View, id = '') {
@@ -123,41 +149,47 @@ function App() {
     show('report', next.id)
   }
   async function run(mode: 'your' | 'sample' | 'local' = 'your') {
+    if (!compatibleServer) return
+    setSamplePreview(false)
     setFailure(''); setNotice(''); setBusy(mode === 'sample' ? 'Running live sample…' : 'Checking announcement and settings…')
-    try { accept(await request<Report>('review', { mode, announcement, settings })) }
+    try { accept(await request<Report>('review', mode === 'sample' ? { mode } : { mode, announcement, settings })) }
     catch (error) { setFailure(detail(error)) } finally { setBusy('') }
   }
   async function openDemo() {
     setFailure(''); setBusy('Opening demo…')
     try {
-      const result = demos.length ? demos : await request<Report[]>('demo')
+      const result = demos.length ? demos : (await import('../server/recorded-demo.json')).default as Report[]
       setDemos(result); show('demo', result[0].id)
     } catch (error) { setFailure(detail(error)) } finally { setBusy('') }
   }
   async function recheck(event: FormEvent) {
     event.preventDefault()
-    if (!report || !revision || (!revision.settings.trim() && !revision.announcement.trim())) return
-    const revisedSettings = revision.settings.trim() ? revision.settings : undefined
-    const revisedAnnouncement = revision.announcement.trim() ? revision.announcement : undefined
+    if (busy || readOnly || !report || !canRecheck) return
     let label = revisedAnnouncement ? 'Revised materials' : 'Revised settings'
     setFailure(''); setWhatIf(undefined); setBusy(label + ' not checked · showing ' + report.settings.version)
     try {
-      if (revisedSettings) label = (await request<Settings>('validate', { settings: revisedSettings })).version
+      let settingsForRecheck = revisedSettings
+      if (settingsForRecheck) {
+        const validated = await request<Settings>('validate', { settings: settingsForRecheck })
+        if ((Object.keys(fields) as Field[]).every(field => validated[field] === report.settings[field])) settingsForRecheck = undefined
+        label = validated.version
+      }
+      if (!settingsForRecheck && !revisedAnnouncement) throw new Error('Change at least one setting before rechecking.')
       setBusy(label + ' not checked · showing ' + report.settings.version)
-      accept(await request<Report>('revise', { reportId: report.id, settings: revisedSettings, announcement: revisedAnnouncement }))
+      accept(await request<Report>('revise', { reportId: report.id, settings: settingsForRecheck, announcement: revisedAnnouncement }))
     } catch (error) { setFailure(label + ' check failed · showing ' + report.settings.version + '. ' + detail(error)) }
     finally { setBusy('') }
   }
   async function answer(event: FormEvent) {
     event.preventDefault()
-    if (!report || !clarifying || !choice) return
+    if (readOnly || !report || !clarifying || !choice) return
     setFailure(''); setBusy('Applying clarification…')
     try { accept(await request<Report>('clarify', { reportId: report.id, kind: clarifying,
       value: clarifying === 'freeSources' ? choice === 'yes' : choice })) }
     catch (error) { setFailure(detail(error)) } finally { setBusy('') }
   }
   async function openPreview(id: string) {
-    if (!report) return
+    if (readOnly || !report) return
     setFailure('')
     try { setWhatIf(await request<Preview>('preview', { reportId: report.id, findingId: id })) }
     catch (error) { setFailure(detail(error)) }
@@ -170,7 +202,12 @@ function App() {
     setQuestion('')
   }
   function openClarification(kind: Clarification) { setChoice(''); setClarifying(kind); setFailure('') }
-  function openRevision() { setWhatIf(undefined); setFailure(''); setRevision({ settings: '', announcement: '' }) }
+  function openRevision(mode: RevisionDraft['mode']) {
+    if (!report || readOnly) return
+    setWhatIf(undefined); setFailure('')
+    setRevision(mode === 'edit' ? { mode, settings: currentSettingsJson, announcement: report.announcement } :
+      { mode, settings: '', announcement: '' })
+  }
   function editRevision(field: 'settings' | 'announcement', value: string) {
     setRevision(current => current ? { ...current, [field]: value } : current)
   }
@@ -199,11 +236,14 @@ function App() {
           <button className={view === 'draft' ? 'nav-active' : ''} disabled={!!busy} onClick={() => show('draft')}>New review</button>
           <button className={view === 'report' ? 'nav-active' : ''} disabled={!current || !!busy} onClick={() => show('report', active)}>Reports</button>
         </nav>
-        <span className="service"><i /> Local workbench</span>
       </div>
     </header>
 
     <main className="wrap">
+      {data && !compatibleServer && <div className="banner warning" role="alert">
+        This page and the running EventCheck server are from different versions. Save any reports you want to keep,
+        restart EventCheck in the updated project folder, then reload this page.
+      </div>}
       {busy && <div className="banner working" role="status"><span className="spinner" />{busy}</div>}
       {failure && revision === undefined && clarifying === undefined && <div className="banner error" role="alert">{failure}</div>}
       {notice && <div className="banner working" role="status">{notice}</div>}
@@ -212,7 +252,7 @@ function App() {
           <div><h1>Review your event</h1><p>Check what your announcement promises against the settings you plan to release.</p></div>
           <button className="secondary" disabled={!!busy || !data} onClick={() => void openDemo()}>▷ Open recorded demo</button>
         </section>
-        {data && !data.configured && <div className="banner warning">Live review needs a DeepSeek API key. You can run a local review with your files.</div>}
+        {compatibleServer && !data.configured && <div className="banner warning">Live review needs a DeepSeek API key. You can run a local review with your files.</div>}
         <form onSubmit={event => { event.preventDefault(); void run() }}>
           <div className="input-grid">
             <section className="panel input-panel">
@@ -237,14 +277,15 @@ function App() {
           <div className="run-bar">
             <p>Live review sends the announcement to DeepSeek. Local review checks supported wording entirely on this computer.</p>
             <div className="actions">
-              <button type="button" className="secondary" disabled={!data?.configured || !!busy} onClick={() => void run('sample')}>Run Sample Review</button>
-              <button type="button" className="secondary" disabled={!announcement.trim() || !validation.settings || !!busy}
+              <button type="button" className="quiet" disabled={!data || !!busy} onClick={() => setSamplePreview(true)}>Preview Sample Materials</button>
+              <button type="button" className="secondary" disabled={!compatibleServer || !data.configured || !!busy} onClick={() => void run('sample')}>Run Sample Review</button>
+              <button type="button" className="secondary" disabled={!compatibleServer || !announcement.trim() || !validation.settings || !!busy}
                 onClick={() => void run('local')}>Run Local Review</button>
-              <button type="submit" className="primary" disabled={!data?.configured || !announcement.trim() || !validation.settings || !!busy}>Run Review <span aria-hidden="true">→</span></button>
+              <button type="submit" className="primary" disabled={!compatibleServer || !data.configured || !announcement.trim() || !validation.settings || !!busy}>Run Review <span aria-hidden="true">→</span></button>
             </div>
           </div>
         </form>
-        {data && <details className="template"><summary>Settings field reference <span>{data.templateVersion}</span></summary>
+        {data && <details className="template"><summary>Settings field reference</summary>
           <dl>{(Object.entries(data.fields) as [Field, string][]).map(([field, description]) => <div key={field}><dt>/{field}</dt><dd>{description}</dd></div>)}</dl>
         </details>}
       </> : report && summary && <>
@@ -255,8 +296,8 @@ function App() {
           <div className="actions">
             <button className="secondary" onClick={downloadReport} disabled={!!busy}>Download QA Report</button>
             {!readOnly && <><button className="secondary" onClick={() => void copySummary()} disabled={!!busy}>Copy QA Summary</button>
-              <button className="secondary" onClick={openRevision} disabled={!!busy}>Revise Announcement</button>
-              <button className="primary" onClick={openRevision} disabled={!!busy}>↑ Upload Revised Settings</button></>}
+              <button className="secondary" onClick={() => openRevision('edit')} disabled={!!busy}>Edit Current Materials</button>
+              <button className="primary" onClick={() => openRevision('upload')} disabled={!!busy}>↑ Upload Revised Materials</button></>}
             {view === 'demo' && <button className="secondary" disabled={!!busy} onClick={() => show('draft')}>← Back to draft</button>}
           </div>
         </section>
@@ -277,6 +318,10 @@ function App() {
             </option>)}
           </select></label>
         </div>
+        <details key={report.id} className="template report-materials">
+          <summary>Materials used in this review</summary>
+          <ReviewMaterials announcement={report.announcement} settings={report.settings} />
+        </details>
         <div className="report-grid">
           <section aria-label="Review findings">
             {previous && <div className="change-panel"><strong>{report.findings.filter(f => f.change === 'Resolved').length} resolved · {plural(report.findings.filter(f => f.change === 'New Conflict').length, 'new conflict')}</strong>
@@ -309,7 +354,7 @@ function App() {
               {f.related && report.findings.find(item => item.claim.id === f.related) && <button className="secondary next-step"
                 onClick={() => setEvidence(evidenceLink(report, report.findings.find(item => item.claim.id === f.related)!))}>View linked finding</button>}
               {!readOnly && f.status !== 'Consistent' && !f.clarification && !f.related && !f.condition && f.previewPrice === undefined &&
-                <button className="secondary next-step" disabled={!!busy} onClick={openRevision}>Upload Revised Settings</button>}
+                <button className="secondary next-step" disabled={!!busy} onClick={() => openRevision('upload')}>Upload Revised Materials</button>}
             </article>})}
             {!!report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').length && <details className="template consistent">
               <summary>Consistent findings</summary>{report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').map(f =>
@@ -342,7 +387,7 @@ function App() {
                     const action = answer.action
                     if (action?.kind === 'preview') void openPreview(action.id)
                     if (action?.kind === 'clarify') openClarification(action.id)
-                    if (action?.kind === 'revise') openRevision()
+                    if (action?.kind === 'revise') openRevision(action.mode)
                   }}>{answer.action.label}</button>}
                 </div>
               </div>)}
@@ -362,6 +407,17 @@ function App() {
         </div>
       </>}
     </main>
+    {view === 'draft' && samplePreview && data && <Dialog title="Sample review materials" close={() => setSamplePreview(false)}>
+      <div className="dialog-body">
+        <ReviewMaterials announcement={data.exampleAnnouncement} settings={data.exampleSettings} />
+        <p>{compatibleServer && data.configured ? 'Live review sends this sample announcement to DeepSeek.' :
+          'The sample materials are available here. A configured live review is required to run the sample.'}</p>
+        <div className="actions">
+          <button className="secondary" onClick={() => setSamplePreview(false)}>Close preview</button>
+          <button className="primary" disabled={!compatibleServer || !data.configured || !!busy} onClick={() => void run('sample')}>Run Sample Review</button>
+        </div>
+      </div>
+    </Dialog>}
     {evidence && selectedEvidence && evidenceFinding && <Dialog title="Finding evidence" close={() => setEvidence(undefined)}>
       <div className="dialog-body">
         <p className="eyebrow">{modeLabel[selectedEvidence.mode]} · Settings {selectedEvidence.settings.version} · Report {selectedEvidence.number}</p>
@@ -387,24 +443,38 @@ function App() {
           <strong>{after.title}</strong><span>{before.status} → {after.status}</span><p>{after.detail}</p>
           <button className="quiet" onClick={() => { setWhatIf(undefined); setEvidence(evidenceLink(report, before)) }}>View base evidence</button>
         </div>)}
-        <button className="primary" onClick={openRevision}>Upload Revised Settings</button>
+        <div className="actions">
+          <button className="secondary" onClick={() => openRevision('edit')}>Edit Current Materials</button>
+          <button className="primary" onClick={() => openRevision('upload')}>Upload Revised Materials</button>
+        </div>
       </div>
     </Dialog>}
-    {revision !== undefined && report && <Dialog title="Recheck revised materials" close={() => { if (!busy) setRevision(undefined) }}>
+    {revision && report && <Dialog title={revision.mode === 'edit' ? 'Edit current materials' : 'Upload revised materials'}
+      close={() => { if (!busy) setRevision(undefined) }}>
       <form className="dialog-body" onSubmit={recheck}>
-        <p>Submit changed materials for <strong>{report.settings.event_id}</strong>. Leave an input blank to reuse it from report {report.number}.</p>
-        <FilePicker label="Upload JSON" accept=".json,application/json" disabled={!!busy} onRead={text => editRevision('settings', text)} onError={setFailure} />
-        <textarea aria-label="Revised settings JSON" className="code-input" placeholder="Paste revised JSON…" value={revision.settings} disabled={!!busy} onChange={event => editRevision('settings', event.target.value)} />
-        <FilePicker label="Upload revised TXT" accept=".txt,text/plain" disabled={!!busy} onRead={text => editRevision('announcement', text)} onError={setFailure} />
-        <textarea aria-label="Revised announcement" placeholder="Paste revised announcement…" maxLength={20_000} value={revision.announcement}
+        {revision.mode === 'edit' ? <p>Start with the announcement and settings from report {report.number}. Edit either or both.</p>
+          : <p>Upload or paste the revised announcement, the complete settings JSON, or both. A blank input uses the material from report {report.number}.</p>}
+        <div className="revision-field-head">
+          <label htmlFor="revision-announcement">Announcement</label>
+          <FilePicker label={revision.mode === 'edit' ? 'Replace TXT' : 'Upload TXT'} accept=".txt,text/plain" disabled={!!busy}
+            onRead={text => editRevision('announcement', text)} onError={setFailure} />
+        </div>
+        <textarea id="revision-announcement" placeholder="Paste revised announcement…" maxLength={20_000} value={revision.announcement}
           disabled={!!busy} onChange={event => editRevision('announcement', event.target.value)} />
-        {revision.announcement.trim() && <p>{report.mode === 'local'
+        <div className="revision-field-head">
+          <label htmlFor="revision-settings">Settings JSON</label>
+          <FilePicker label={revision.mode === 'edit' ? 'Replace JSON' : 'Upload JSON'} accept=".json,application/json" disabled={!!busy}
+            onRead={text => editRevision('settings', text)} onError={setFailure} />
+        </div>
+        <textarea id="revision-settings" className="code-input" placeholder="Paste revised JSON…" value={revision.settings}
+          disabled={!!busy} onChange={event => editRevision('settings', event.target.value)} />
+        {revisedAnnouncement && <p>{report.mode === 'local'
           ? 'The revised announcement will be checked locally.'
           : 'Rechecking changed announcement text sends it to DeepSeek.'}</p>}
         {failure && <p className="field-error" role="alert">{failure}</p>}{busy && <p role="status">{busy}</p>}
         <div className="actions"><button type="button" className="secondary" disabled={!!busy} onClick={() => setRevision(undefined)}>Cancel</button>
-          <button className="primary" disabled={(!revision.settings.trim() && !revision.announcement.trim()) || !!busy}>
-            {revision.announcement.trim() ? 'Recheck materials' : 'Recheck settings'}</button></div>
+          <button className="primary" disabled={!canRecheck || !!busy}>
+            {revision.mode === 'edit' ? 'Recheck changes' : 'Recheck materials'}</button></div>
       </form>
     </Dialog>}
     {clarifying && report && <Dialog title={clarifying === 'announcementZone' ? 'Announcement time zone' : 'Free token sources'} close={() => { if (!busy) setClarifying(undefined) }}>

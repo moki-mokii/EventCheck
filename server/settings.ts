@@ -1,4 +1,5 @@
 export const templateVersion = 'EventCheck Template 1.1'
+export const workbenchApiVersion = 1
 
 export const fields = {
   event_id: 'Stable ID shared by every revision of this event.',

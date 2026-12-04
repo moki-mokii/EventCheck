@@ -5,7 +5,7 @@ export type EvidenceLink = { reportId: string, findingId: string, label: string 
 export type Reply = {
   text: string, links?: EvidenceLink[], choices?: { id: string, label: string }[],
   action?: { kind: 'preview', id: string, label: string } |
-    { kind: 'clarify', id: Clarification, label: string } | { kind: 'revise', label: string },
+    { kind: 'clarify', id: Clarification, label: string } | { kind: 'revise', mode: 'edit' | 'upload', label: string },
 }
 
 export function evidenceLink(report: Pick<Report, 'id'>, finding: Finding, label?: string): EvidenceLink {
@@ -67,12 +67,14 @@ export function replyTo(question: string, report: Report, previous: Report | und
     return { text: 'You can preview a price of ' + finding.previewPrice + ' tokens. The preview uses the current report as its base.',
       links: [evidenceLink(report, finding)], action: { kind: 'preview', id: finding.claim.id, label: 'Preview Price at ' + finding.previewPrice } }
   }
-  if (/\b(?:upload|replace|change|set|lower|update|modify|revise)\b/.test(q) && /\b(?:settings|config|price|cost|tokens?|version|announcement)\b/.test(q))
-    return /\bannouncement\b/.test(q)
-      ? { text: 'Upload or paste the revised announcement to review the new text against the event settings.',
-        action: { kind: 'revise', label: 'Revise Announcement' } }
-      : { text: 'Make the revision in your source system, then upload the revised JSON to recheck the affected promises.',
-        action: { kind: 'revise', label: 'Upload Revised Settings' } }
+  if (/\b(?:upload|replace|edit|change|set|lower|update|modify|revise)\b/.test(q) && /\b(?:settings|config|price|cost|tokens?|version|announcement)\b/.test(q)) {
+    if (/\b(?:upload|replace)\b/.test(q)) return {
+      text: 'Upload the revised announcement, the complete settings JSON, or both. A blank input uses the material from this report.',
+      action: { kind: 'revise', mode: 'upload', label: 'Upload Revised Materials' },
+    }
+    return { text: 'Edit the announcement or settings from this report, then recheck your changes.',
+      action: { kind: 'revise', mode: 'edit', label: 'Edit Current Materials' } }
+  }
   if (/\b(why|evidence|calculation|how|came from|come from|explain|source|reason|shortfall)\b/.test(q) || q === 'explain this finding') {
     const target = /\b(short|shortfall|available|earn|come from|calculation)\b/.test(q) ? 'reachability' :
       /\b(price|cost)\b/.test(q) ? 'reward_cost' : /\b(level|eligib\w*)\b/.test(q) ? 'eligibility' : undefined

@@ -19,14 +19,14 @@
 1. 上传 [Starfarer 普通公告](starfarer-announcement.txt)和 [v1 配置](starfarer-settings-v1.json)。点击 **Run Local Review**，找到 **8 tokens short**。
 2. 点击 **Preview Price at 42**。试算显示奖励变得可达，公告的 50 枚价格则会出现冲突。
 3. 关闭试算，点击 **Download QA Report**。打开文件，v1 的正式证据仍是可得 42 枚、兑换需 50 枚、差 8 枚。
-4. 点击 **Upload Revised Settings**，上传 [v2 配置](starfarer-settings-v2.json)，保留原公告并点击 **Recheck settings**。下载新版报告。核对 **1 resolved · 1 new conflict**，以及 v1 的 50 和 v2 的 42。
+4. 点击 **Upload Revised Materials**，上传 [v2 配置](starfarer-settings-v2.json)，公告留空并点击 **Recheck materials**。下载新版报告。核对 **1 resolved · 1 new conflict**，以及 v1 的 50 和 v2 的 42。
 
 [查看正式 v2 报告样例](qa-output/starfarer-v2.html)。在 GitHub 上可用文件的下载按钮保存 HTML，再用浏览器打开。
 
 ## 示例 B · 公告删掉旧承诺，再改配置
 
 1. 从 [普通公告](starfarer-announcement.txt)和 [v1 配置](starfarer-settings-v1.json)重新开始。先核对「差 8 枚」。
-2. 点击 **Revise Announcement**，只上传 [仅保留资格说明的公告](starfarer-announcement-eligibility-only.txt)。设置输入留空，点 **Recheck materials**。
+2. 点击 **Upload Revised Materials**，只上传 [仅保留资格说明的公告](starfarer-announcement-eligibility-only.txt)，配置留空，点击 **Recheck materials**。
 3. 新版只核对参与等级，报告会显示 **Review needed**。展开 **Earlier conflicts without a verified match**，点进去可以看到旧公告中的兑换承诺和 v1 的 50 枚价格。
 4. 再上传 [v2 配置](starfarer-settings-v2.json)，这次公告留空。旧冲突仍可展开。点 **Download QA Report** 交接，接收者可同时看到本次核对结果和早期证据。
 

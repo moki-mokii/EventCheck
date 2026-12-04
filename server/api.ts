@@ -6,7 +6,7 @@ import { exampleAnnouncement, exampleSettings } from './examples.ts'
 import recordedDemo from './recorded-demo.json' with { type: 'json' }
 import { clarify, createReport, preview, readRevisionSettings, revise } from './review.ts'
 import type { Report, ReviewActivity } from './review.ts'
-import { fields, matchEvent, readSettings, ReviewError, templateVersion } from './settings.ts'
+import { fields, matchEvent, readSettings, ReviewError, templateVersion, workbenchApiVersion } from './settings.ts'
 
 type Session = { reports: Map<string, Report>, active: string | undefined, number: number, busy: boolean, touched: number }
 const sessions = new Map<string, Session>()
@@ -73,7 +73,7 @@ export async function api(req: IncomingMessage, res: ServerResponse) {
     const route = (req.url ?? '').split('?')[0]
     if (req.method === 'GET' && route === '/api/bootstrap') {
       const session = getSession(req, res)
-      return send(res, 200, { configured: hasKey(), templateVersion, fields, exampleSettings, exampleAnnouncement,
+      return send(res, 200, { configured: hasKey(), templateVersion, apiVersion: workbenchApiVersion, fields, exampleSettings, exampleAnnouncement,
         reports: [...session.reports.values()], active: session.active })
     }
     if (req.method === 'GET' && route === '/api/demo') return send(res, 200, recordedDemo)

@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { verifyCandidates } from '../server/claims.ts'
 import { exampleAnnouncement, exampleSettings } from '../server/examples.ts'
+import recordedDemo from '../server/recorded-demo.json' with { type: 'json' }
 import { clarify, createReport, preview, revise } from '../server/review.ts'
 import type { Report } from '../server/review.ts'
 import { replyTo } from '../src/chat.ts'
-import { htmlReport, reportFilename, reviewSummary, textReport } from '../src/qa-report.ts'
+import { earlierFinding, htmlReport, reportFilename, reviewSummary, textReport } from '../src/qa-report.ts'
 
 function check(announcement: string, previous?: Report) {
   return createReport({
@@ -13,6 +14,22 @@ function check(announcement: string, previous?: Report) {
     extraction: verifyCandidates(announcement, []), mode: 'local',
   })
 }
+
+test('recorded demo resolves the remaining price conflict in v3 and links its v2 evidence', () => {
+  const [v1, v2, v3] = recordedDemo as Report[]
+  assert.deepEqual(recordedDemo.map(report => report.settings.version), ['v1', 'v2', 'v3'])
+  assert.equal(v2.previousId, v1.id)
+  assert.equal(v3.previousId, v2.id)
+  assert.equal(v3.announcementChanged, true)
+  assert.equal(v3.settings.reward_cost, 42)
+  assert.equal(reviewSummary(v3, v2).label, 'Checked claims consistent')
+  assert.deepEqual(v3.findings.map(finding => finding.claim.kind).sort(), v2.findings.map(finding => finding.claim.kind).sort())
+  const resolved = v3.findings.filter(finding => finding.change === 'Resolved')
+  assert.equal(resolved.length, 1)
+  assert.equal(resolved[0].claim.kind, 'reward_cost')
+  assert.equal(resolved[0].claim.value, 42)
+  assert.equal(earlierFinding(v3, v2, resolved[0])?.claim.value, 50)
+})
 
 test('an unmatched earlier conflict survives a settings revision with its original evidence', () => {
   const quote = 'The Starfarer Avatar costs 45 tokens.'

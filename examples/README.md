@@ -20,7 +20,7 @@ pnpm.cmd start
 
 ### 配置实时检查
 
-当前本机已经配置过的情况下，可直接使用实时检查。新电脑上先在 [DeepSeek 平台](https://platform.deepseek.com/api_keys) 创建 API key，然后在本地项目根目录运行 `pnpm.cmd configure:key`，按提示输入密钥并重启 EventCheck。密钥写入本地 `.env`。实时审核会把公告文字发给 DeepSeek，JSON 配置、澄清答案、试算和报告对话在本机处理。离线查看请在首页选择 **Open recorded demo**，用 **History** 切换样例 v1 和 v2。回放里的 **View evidence** 可以打开当时的原句和配置值。
+当前本机已经配置过的情况下，可直接使用实时检查。新电脑上先在 [DeepSeek 平台](https://platform.deepseek.com/api_keys) 创建 API key，然后在本地项目根目录运行 `pnpm.cmd configure:key`，按提示输入密钥并重启 EventCheck。密钥写入本地 `.env`。实时审核会把公告文字发给 DeepSeek，JSON 配置、澄清答案、试算和报告对话在本机处理。离线查看请在首页选择 **Open recorded demo**，用 **History** 依次查看 v1 的代币缺口、v2 的公告价格冲突，以及 v3 修正公告后的 **Checked claims consistent**。回放里的 **View evidence** 可以打开当时的原句和配置值。
 
 ## 2. 从提交材料到查看报告
 
@@ -28,7 +28,7 @@ pnpm.cmd start
 2. 将配置粘贴到 **Event settings**，或用 **Upload JSON** 选文件。**Download Example JSON** 可下载模板，**Settings field reference** 可展开字段说明。`event_id` 和 `version` 必填。如果公告写了活动 ID，两份材料的 ID 需要一致。
 3. 点击 **Run Review** 做实时审核，或点击 **Run Local Review** 完全在本机审核已支持的写法。报告中的 **Conflict** 表示公告和配置存在冲突，**Consistent** 表示现有证据支持该承诺，**Needs Confirmation** 表示需要补充信息。**Coverage gaps** 显示没能完成核验的原文。
 4. 点击 **View evidence** 查原句、配置字段、版本和适用的算式。也可以在 **Ask EventCheck** 输入 `Where did the 42 come from?`、`What still needs attention?` 或 `What changed?`。
-5. 修改同一活动配置时，点击 **Upload Revised Settings**。如果公告也改了，点击 **Revise Announcement**，可以同时上传两份新版材料。留空的一项沿用当前报告的输入。**History** 保留旧报告，**Copy QA Summary** 可复制核对摘要。
+5. 点击 **Edit Current Materials** 可在当前报告的公告和配置基础上直接修改。点击 **Upload Revised Materials** 会打开空白表单，可以上传或粘贴新版公告、完整配置 JSON，或同时提交两份。留空的一项沿用当前报告中的材料。**History** 保留旧报告，**Copy QA Summary** 可复制核对摘要。
 6. 点击 **Download QA Report** 下载独立的 HTML 报告。关闭工作台后仍可从浏览器打开，查看正式版本、原句、配置字段、算式和待处理事项。
 
 ## 3. 三组可直接上传的示例
@@ -41,9 +41,10 @@ pnpm.cmd start
 
 ### 示例一的试算和复检
 
-1. 首页点击 **Run Sample Review**，或手动上传普通公告与 v1 配置。打开奖励缺口卡的 **View evidence**，核对 `0 + 7 × 6 = 42` 和 `50 − 42 = 8`。
-2. 点击 **Preview Price at 42**。**Preview Only** 会显示价降到 42 枚后奖励可达，同时会与公告写着的 50 枚发生冲突。此时正式报告仍基于 v1。
-3. 点击 **Upload Revised Settings**，选 [v2 配置](starfarer-settings-v2.json)，然后点击 **Recheck settings**。结果应为 **1 resolved · 1 new conflict**。在对话中问 `What changed?` 可打开两版证据。
+1. 首页可用 **Preview Sample Materials** 查看示例公告和配置，再点 **Run Sample Review**，也可以手动上传普通公告与 v1 配置。展开报告中的 **Materials used in this review** 可查看实际核对的两份材料。打开奖励缺口卡的 **View evidence**，核对 `0 + 7 × 6 = 42` 和 `50 − 42 = 8`。
+2. 点击 **Preview Price at 42**。**Preview Only** 会显示价降到 42 枚后奖励可达，同时会与公告写着的 50 枚发生冲突。此时正式报告仍基于 v1。选择 **Edit Current Materials** 可在当前材料上修改，或用 **Upload Revised Materials** 提交新版文件。
+3. 点击 **Upload Revised Materials**，用 **Upload JSON** 选择 [v2 配置](starfarer-settings-v2.json)，公告留空，然后点击 **Recheck materials**。结果应为 **1 resolved · 1 new conflict**。在对话中问 `What changed?` 可打开两版证据。
+4. 点击 **Edit Current Materials**，把公告中的 `The Starfarer Avatar costs 50 tokens.` 改为 `The Starfarer Avatar costs 42 tokens.`。保留配置中的价格 42，并把 `version` 改为 `"v3"`。点击 **Recheck changes**，报告应显示 **Checked claims consistent** 和 **1 resolved · 0 new conflicts**。
 
 ### 示例二的澄清操作
 
@@ -59,7 +60,7 @@ pnpm.cmd start
 
 **Coral Voyage · 跨夏令时及免费来源待确认。** 上传[珊瑚航行公告](coral-voyage-announcement.txt)和[活动配置](coral-voyage-settings.json)。洛杉矶本地的赚取窗口跨过夏令时切换，UTC 偏移从 `-08:00` 变为 `-07:00`。起止时间与 36 枚兑换价均可核对。每日任务共 35 枚，配置暂时缺少免费来源完整性说明。点 **Answer clarification**，选 **Yes, all sources are listed** 并提交后，奖励卡会显示差 1 枚。
 
-**Ember Sprint · 三天活动、提前关闭兑换与联合复检。** 先上传 [r1 公告](ember-sprint-announcement-r1.txt)和 [r1 配置](ember-sprint-settings-r1.json)，报告应指出公告价格 17 枚、配置 18 枚。随后通过 **Revise Announcement** 同时提交 [r2 公告](ember-sprint-announcement-r2.txt)和 [r2 配置](ember-sprint-settings-r2.json)。r2 仅要求完成两天任务，且兑换在第三天中午关闭。报告应显示 1 个冲突解决，旧报价证据仍可从 r2 的发现卡跳回。这个例子可以用 **Run Local Review** 离线走完。
+**Ember Sprint · 三天活动、提前关闭兑换与联合复检。** 先上传 [r1 公告](ember-sprint-announcement-r1.txt)和 [r1 配置](ember-sprint-settings-r1.json)，报告应指出公告价格 17 枚、配置 18 枚。随后打开 **Upload Revised Materials**，通过 **Upload TXT** 和 **Upload JSON** 分别选择 [r2 公告](ember-sprint-announcement-r2.txt)和 [r2 配置](ember-sprint-settings-r2.json)，点击 **Recheck materials**。r2 仅要求完成两天任务，且兑换在第三天中午关闭。报告应显示 1 个冲突解决，旧报价证据仍可从 r2 的发现卡跳回。这个例子可以用 **Run Local Review** 离线走完。
 
 ## 6. 把核对结果交给 QA
 

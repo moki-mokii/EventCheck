@@ -16,7 +16,7 @@ body { margin: 0; min-width: 320px; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .53; }
-button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, pre[tabindex]:focus-visible {
   outline: 3px solid #279571; outline-offset: 2px;
 }
 button, select { min-height: 38px; }
@@ -37,8 +37,6 @@ code { overflow-wrap: anywhere; }
 nav { display: flex; gap: 20px; align-self: stretch; }
 nav button { background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding-inline: 3px; font-size: .87rem; }
 nav button.nav-active { color: var(--green); border-bottom-color: var(--green); font-weight: 680; }
-.service { margin-left: auto; font-size: .83rem; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-.service i { display: block; background: #3c926b; width: 8px; height: 8px; border-radius: 50%; }
 main.wrap { padding-bottom: 58px; padding-top: 42px; }
 .page-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 26px; }
 .page-heading p { color: var(--muted); margin-top: 10px; max-width: 65ch; line-height: 1.45; }
@@ -80,8 +78,13 @@ select { padding: 5px 28px 5px 10px; max-width: 100%; }
 .field-warning { color: #6e4d16; }
 .template { border: 1px solid var(--line); border-radius: 10px; margin-top: 17px; background: white; }
 .template summary { cursor: pointer; padding: 12px 15px; font-weight: 650; color: var(--green); font-size: .9rem; }
-.template summary span { float: right; color: var(--muted); font-weight: 450; }
 .template dl { margin: 0 15px 12px; }
+.report-materials { margin: 0 0 16px; }
+.report-materials > .review-materials { padding: 0 15px 14px; }
+.review-materials h3 { font-size: .92rem; margin-bottom: 7px; }
+.review-materials pre { margin: 0; padding: 10px 12px; max-height: 13rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #fafcf9; border: 1px solid var(--line); border-radius: 8px; line-height: 1.5; font-size: .83rem; }
+.review-materials .announcement-text { font-family: inherit; }
 dl > div { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(130px, 1.4fr); gap: 10px; border-top: 1px solid var(--line); padding-block: 8px; font-size: .87rem; }
 dt, dd { margin: 0; overflow-wrap: anywhere; }
 .report-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-block: 1px solid var(--line); margin-bottom: 16px; padding-block: 11px; }
@@ -132,6 +135,7 @@ dialog::backdrop { background: #12292080; }
 .dialog-body ul, .dialog-body .field-list { margin: 0; }
 .dialog-body > .primary { justify-self: start; }
 .dialog-body textarea { min-height: 164px; }
+.revision-field-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-weight: 650; }
 .preview-effect { background: #f6f8f5; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .preview-effect span { display: block; font-size: .8rem; font-weight: 650; color: var(--green); }
 .preview-effect .quiet { padding-left: 0; }
@@ -142,7 +146,6 @@ dialog::backdrop { background: #12292080; }
 @media (max-width: 640px) {
   .top-inner { gap: 17px; flex-wrap: wrap; }
   nav { gap: 11px; }
-  .service { display: none; }
   main.wrap { padding-top: 25px; }
   .input-grid { grid-template-columns: 1fr; }
   .input-panel { padding: 13px; }
