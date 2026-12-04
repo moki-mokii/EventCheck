@@ -354,7 +354,7 @@ function App() {
               {f.related && report.findings.find(item => item.claim.id === f.related) && <button className="secondary next-step"
                 onClick={() => setEvidence(evidenceLink(report, report.findings.find(item => item.claim.id === f.related)!))}>View linked finding</button>}
               {!readOnly && f.status !== 'Consistent' && !f.clarification && !f.related && !f.condition && f.previewPrice === undefined &&
-                <button className="secondary next-step" disabled={!!busy} onClick={() => openRevision('upload')}>Upload Revised Materials</button>}
+                <button className="secondary next-step" disabled={!!busy} onClick={() => openRevision('edit')}>Edit Current Materials</button>}
             </article>})}
             {!!report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').length && <details className="template consistent">
               <summary>Consistent findings</summary>{report.findings.filter(f => f.status === 'Consistent' && f.change !== 'Resolved').map(f =>
