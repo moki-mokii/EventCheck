@@ -4,6 +4,7 @@ import { verifyLocally } from './claims.ts'
 import { extractClaims, hasKey } from './deepseek.ts'
 import { exampleAnnouncement, exampleSettings } from './examples.ts'
 import recordedDemo from './recorded-demo.json' with { type: 'json' }
+import { answerReportQuestion } from './report-chat.ts'
 import { clarify, createReport, preview, readRevisionSettings, revise } from './review.ts'
 import type { Report, ReviewActivity } from './review.ts'
 import { fields, matchEvent, readSettings, ReviewError, templateVersion, workbenchApiVersion } from './settings.ts'
@@ -73,7 +74,7 @@ export async function api(req: IncomingMessage, res: ServerResponse) {
     const route = (req.url ?? '').split('?')[0]
     if (req.method === 'GET' && route === '/api/bootstrap') {
       const session = getSession(req, res)
-      return send(res, 200, { configured: hasKey(), templateVersion, apiVersion: workbenchApiVersion, fields, exampleSettings, exampleAnnouncement,
+      return send(res, 200, { configured: hasKey(), reportChat: true, templateVersion, apiVersion: workbenchApiVersion, fields, exampleSettings, exampleAnnouncement,
         reports: [...session.reports.values()], active: session.active })
     }
     if (req.method === 'GET' && route === '/api/demo') return send(res, 200, recordedDemo)
@@ -86,11 +87,16 @@ export async function api(req: IncomingMessage, res: ServerResponse) {
       if (!base || base.id !== session.active) throw new ReviewError('Switch to the current report to preview a price.', 409)
       return send(res, 200, preview(base, input.findingId))
     }
-    if (!['/api/review', '/api/revise', '/api/clarify'].includes(route)) throw new ReviewError('Unknown workbench action.', 404)
+    if (!['/api/review', '/api/revise', '/api/clarify', '/api/report-chat'].includes(route)) throw new ReviewError('Unknown workbench action.', 404)
     if (session.busy) throw new ReviewError('A review is already running in this session.', 409)
     const number = session.number + 1
     session.busy = true
     try {
+      if (route === '/api/report-chat') {
+        if (!base || base.id !== session.active) throw new ReviewError('Switch to the current report to ask DeepSeek.', 409)
+        const previous = base.previousId ? session.reports.get(base.previousId) : undefined
+        return send(res, 200, await answerReportQuestion(base, previous, input))
+      }
       const started = performance.now()
       let activity: Omit<ReviewActivity, 'elapsedMs'> = { action: route === '/api/revise' ? 'revision' : 'clarification', modelRequests: 0 }
       let report: Report

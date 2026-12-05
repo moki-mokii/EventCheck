@@ -10,13 +10,15 @@ import { activityLabel, displayedSetting, earlierFinding, htmlReport, modeLabel,
 import './style.css'
 
 type Bootstrap = {
-  configured: boolean, fields: Record<Field, string>, templateVersion: string, apiVersion?: number,
+  configured: boolean, reportChat?: boolean, fields: Record<Field, string>, templateVersion: string, apiVersion?: number,
   exampleSettings: Settings, exampleAnnouncement: string, reports: Report[], active?: string,
 }
-type Message = { question: string, answer: Reply }
+type Message = { question: string, answer: Reply, scope: string, fromDeepSeek?: boolean }
 type View = 'draft' | 'report' | 'demo'
 type RevisionDraft = { mode: 'edit' | 'upload', settings: string, announcement: string }
 const statusClass = { Consistent: 'good', Conflict: 'bad', 'Needs Confirmation': 'pending' }
+const draftSteps = ['Announcement', 'Settings', 'Review']
+const deepSeekPending = 'Asking DeepSeek…'
 const plural = (count: number, unit: string) => count + ' ' + unit + (count === 1 ? '' : 's')
 function downloadFile(content: string, mime: string, name: string) {
   const url = URL.createObjectURL(new Blob([content], { type: mime }))
@@ -85,8 +87,7 @@ function App() {
   const [view, setView] = useState<View>('draft')
   const [announcement, setAnnouncement] = useState('')
   const [settings, setSettings] = useState('')
-  const [samplePreview, setSamplePreview] = useState(false)
-  const [validation, setValidation] = useState<{ settings?: Settings, error?: string }>({})
+  const [settingsCheck, setSettingsCheck] = useState<{ draft: string, settings?: Settings, error?: string }>()
   const [busy, setBusy] = useState('')
   const [failure, setFailure] = useState('')
   const [notice, setNotice] = useState('')
@@ -99,6 +100,8 @@ function App() {
   const [messages, setMessages] = useState<Record<string, Message[]>>({})
   const [question, setQuestion] = useState('')
   const [scope, setScope] = useState('')
+  const announcementField = useRef<HTMLTextAreaElement>(null)
+  const localReviewButton = useRef<HTMLButtonElement>(null)
   const chatField = useRef<HTMLInputElement>(null)
   const chatEnd = useRef<HTMLDivElement>(null)
   const report = (view === 'demo' ? demos : reports).find(item => item.id === selected)
@@ -106,7 +109,14 @@ function App() {
   const summary = report ? reviewSummary(report, previous) : undefined
   const current = reports.find(item => item.id === active)
   const compatibleServer = data?.templateVersion === templateVersion && data.apiVersion === workbenchApiVersion
+  const hasAnnouncement = !!announcement.trim()
+  const hasSettings = !!settings.trim()
+  const validation = compatibleServer && settingsCheck?.draft === settings ? settingsCheck : undefined
+  const canReview = compatibleServer && hasAnnouncement && !!validation?.settings && !busy
+  const canRunLive = compatibleServer && data.configured && !busy
+  const currentStep = !hasAnnouncement ? 0 : validation?.settings ? 2 : 1
   const readOnly = report?.mode === 'demo' || report?.id !== active || !compatibleServer
+  const canAskDeepSeek = !readOnly && compatibleServer && data.configured && data.reportChat
   const evidenceReport = [...reports, ...demos].find(item => item.id === evidence?.reportId)
   const retainedEvidence = summary?.earlier.find(item => item.source.id === evidence?.reportId &&
     item.finding.claim.id === evidence?.findingId)
@@ -129,14 +139,13 @@ function App() {
     }).catch(error => setFailure(detail(error)))
   }, [])
   useEffect(() => {
-    setValidation({})
-    if (!compatibleServer || !settings.trim()) return
+    if (!compatibleServer || !hasSettings) return
     let stale = false
     const timer = setTimeout(() => request<Settings>('validate', { settings }).then(checked => {
-      if (!stale) setValidation({ settings: checked })
-    }).catch(error => { if (!stale) setValidation({ error: detail(error) }) }), 180)
+      if (!stale) setSettingsCheck({ draft: settings, settings: checked })
+    }).catch(error => { if (!stale) setSettingsCheck({ draft: settings, error: detail(error) }) }), 180)
     return () => { stale = true; clearTimeout(timer) }
-  }, [settings, compatibleServer])
+  }, [settings, hasSettings, compatibleServer])
   useEffect(() => { if (chat.length) chatEnd.current?.scrollIntoView({ block: 'nearest' }) }, [chat.length, selected])
 
   function show(next: View, id = '') {
@@ -148,11 +157,10 @@ function App() {
     setActive(next.id)
     show('report', next.id)
   }
-  async function run(mode: 'your' | 'sample' | 'local' = 'your') {
-    if (!compatibleServer) return
-    setSamplePreview(false)
-    setFailure(''); setNotice(''); setBusy(mode === 'sample' ? 'Running live sample…' : 'Checking announcement and settings…')
-    try { accept(await request<Report>('review', mode === 'sample' ? { mode } : { mode, announcement, settings })) }
+  async function run(mode: 'your' | 'local' = 'your') {
+    if (!canReview || (mode === 'your' && !canRunLive)) return
+    setFailure(''); setNotice(''); setBusy('Checking announcement and settings…')
+    try { accept(await request<Report>('review', { mode, announcement, settings })) }
     catch (error) { setFailure(detail(error)) } finally { setBusy('') }
   }
   async function openDemo() {
@@ -195,11 +203,28 @@ function App() {
     catch (error) { setFailure(detail(error)) }
   }
   function ask(text: string, target = scope) {
-    if (!report || readOnly || !text.trim()) return
+    if (!report || readOnly || busy || !text.trim()) return
     const question = text.trim().slice(0, 500)
-    const response = replyTo(question, report, previous, target)
-    setMessages(existing => ({ ...existing, [report.id]: [...(existing[report.id] ?? []), { question, answer: response }].slice(-60) }))
+    addChatMessage(report.id, { question, answer: replyTo(question, report, previous, target), scope: target })
+  }
+  function addChatMessage(reportId: string, message: Message) {
+    setMessages(existing => ({ ...existing, [reportId]: [...(existing[reportId] ?? []), message].slice(-60) }))
     setQuestion('')
+  }
+  async function askDeepSeek() {
+    const text = question.trim()
+    if (!report || !canAskDeepSeek || busy || !text) return
+    const priorQuestion = chat.findLast(message => message.fromDeepSeek && message.scope === scope)?.question
+    setBusy(deepSeekPending)
+    try {
+      const answer = await request<Reply>('report-chat', { reportId: report.id, question: text, scope, priorQuestion })
+      addChatMessage(report.id, { question: text, answer, scope, fromDeepSeek: true })
+    } catch {
+      const local = replyTo(text, report, previous, scope)
+      addChatMessage(report.id, { question: text, scope, answer: {
+        ...local, text: 'DeepSeek could not answer. Local reply: ' + local.text,
+      } })
+    } finally { setBusy('') }
   }
   function openClarification(kind: Clarification) { setChoice(''); setClarifying(kind); setFailure('') }
   function openRevision(mode: RevisionDraft['mode']) {
@@ -225,7 +250,27 @@ function App() {
     if (!data) return
     downloadFile(JSON.stringify(data.exampleSettings, null, 2) + '\n', 'application/json', 'eventcheck-settings-v1.json')
   }
-  const missing = validation.settings && data ? (Object.keys(data.fields) as Field[])
+  function editAnnouncement(text: string) {
+    setAnnouncement(text)
+    setNotice('')
+  }
+  function editSettings(text: string) {
+    setSettings(text)
+    setNotice('')
+  }
+  function loadEditableSample() {
+    if (!compatibleServer || busy || hasAnnouncement || hasSettings) return
+    setAnnouncement(data.exampleAnnouncement)
+    setSettings(JSON.stringify(data.exampleSettings, null, 2))
+    setFailure('')
+    setNotice('Sample materials loaded. You can edit both inputs before running a review.')
+    announcementField.current?.focus()
+  }
+  function focusReviewActions() {
+    localReviewButton.current?.scrollIntoView({ block: 'center' })
+    localReviewButton.current?.focus({ preventScroll: true })
+  }
+  const missing = validation?.settings && data ? (Object.keys(data.fields) as Field[])
     .filter(field => field !== 'redeem_start' && validation.settings?.[field] === undefined) : []
 
   return <>
@@ -244,44 +289,57 @@ function App() {
         This page and the running EventCheck server are from different versions. Save any reports you want to keep,
         restart EventCheck in the updated project folder, then reload this page.
       </div>}
-      {busy && <div className="banner working" role="status"><span className="spinner" />{busy}</div>}
+      {busy && busy !== deepSeekPending && <div className="banner working" role="status"><span className="spinner" />{busy}</div>}
       {failure && revision === undefined && clarifying === undefined && <div className="banner error" role="alert">{failure}</div>}
-      {notice && <div className="banner working" role="status">{notice}</div>}
+      {view !== 'draft' && notice && <div className="banner working" role="status">{notice}</div>}
       {view === 'draft' ? <>
         <section className="page-heading">
           <div><h1>Review your event</h1><p>Check what your announcement promises against the settings you plan to release.</p></div>
-          <button className="secondary" disabled={!!busy || !data} onClick={() => void openDemo()}>▷ Open recorded demo</button>
+          <div className="actions draft-actions">
+            {!hasAnnouncement && !hasSettings && <button className="secondary" disabled={!!busy || !compatibleServer} onClick={loadEditableSample}>Load editable sample</button>}
+            <button className="secondary" disabled={!!busy || !data} onClick={() => void openDemo()}>▷ Open recorded demo</button>
+          </div>
         </section>
         {compatibleServer && !data.configured && <div className="banner warning">Live review needs a DeepSeek API key. You can run a local review with your files.</div>}
+        <ol className="workflow-steps" aria-label="Review workflow">
+          {draftSteps.map((step, index) => {
+            const label = <><span className="step-marker" aria-hidden="true">{index < currentStep ? '✓' : index + 1}</span>{step}</>
+            return <li key={step} aria-current={currentStep === index ? 'step' : undefined}>
+              {step === 'Review' && canReview ? <button type="button" className="workflow-step workflow-jump" aria-label="Review actions"
+                onClick={focusReviewActions}>{label}<span className="workflow-arrow" aria-hidden="true">↓</span></button> : <span className="workflow-step">{label}</span>}
+            </li>
+          })}
+        </ol>
         <form onSubmit={event => { event.preventDefault(); void run() }}>
           <div className="input-grid">
             <section className="panel input-panel">
               <div className="panel-heading"><div><h2>Announcement</h2><p>Paste the English text players will see.</p></div>
-                <FilePicker label="Upload TXT" accept=".txt,text/plain" disabled={!!busy} onRead={setAnnouncement} onError={setFailure} /></div>
-              <textarea aria-label="Announcement" className="announcement-input" value={announcement} maxLength={20_000} disabled={!!busy}
-                onChange={event => setAnnouncement(event.target.value)} placeholder="Paste announcement text here…" />
+                <FilePicker label="Upload TXT" accept=".txt,text/plain" disabled={!!busy} onRead={editAnnouncement} onError={setFailure} /></div>
+              <textarea ref={announcementField} aria-label="Announcement" className="announcement-input" value={announcement} maxLength={20_000} disabled={!!busy}
+                onChange={event => editAnnouncement(event.target.value)} placeholder="Paste announcement text here…" />
               <div className="panel-foot"><span>{announcement ? announcement.split(/\r?\n/).length + ' lines' : 'Plain text'}</span>
                 <span>{announcement.length.toLocaleString()} / 20,000</span></div>
             </section>
             <section className="panel input-panel">
               <div className="panel-heading"><div><h2>Event settings</h2><p>Paste JSON or drop a file on Upload JSON.</p></div>
-                <FilePicker label="Upload JSON" accept=".json,application/json" disabled={!!busy} onRead={setSettings} onError={setFailure} /></div>
+                <FilePicker label="Upload JSON" accept=".json,application/json" disabled={!!busy} onRead={editSettings} onError={setFailure} /></div>
               <textarea aria-label="Event settings JSON" className="code-input" value={settings} maxLength={25_000} disabled={!!busy}
-                onChange={event => setSettings(event.target.value)} placeholder={'{\n  "event_id": "starfarer",\n  "version": "v1"\n}'} />
-              <div className="panel-foot"><span>{validation.settings ? validation.settings.event_id + ' · ' + validation.settings.version : 'Event settings template'}</span>
+                onChange={event => editSettings(event.target.value)} placeholder={'{\n  "event_id": "starfarer",\n  "version": "v1"\n}'} />
+              <div className="panel-foot"><span>{validation?.settings ? validation.settings.event_id + ' · ' + validation.settings.version :
+                compatibleServer && hasSettings && !validation ? 'Validating settings…' : 'Event settings template'}</span>
                 <button className="quiet" type="button" disabled={!data} onClick={downloadExample}>↓ Download Example JSON</button></div>
-              {validation.error && <p className="field-error" role="alert">{validation.error}</p>}
+              {validation?.error && <p className="field-error" role="alert">{validation.error}</p>}
               {!!missing.length && <p className="field-warning">Checks that require missing fields may need confirmation. {missing.map(field => '/' + field).join(', ')}</p>}
             </section>
           </div>
           <div className="run-bar">
-            <p>Live review sends the announcement to DeepSeek. Local review checks supported wording entirely on this computer.</p>
+            <div>
+              {notice && <p className="draft-notice" role="status">{notice}</p>}
+              <p>Live review sends the announcement to DeepSeek. Local review checks supported wording entirely on this computer.</p>
+            </div>
             <div className="actions">
-              <button type="button" className="quiet" disabled={!data || !!busy} onClick={() => setSamplePreview(true)}>Preview Sample Materials</button>
-              <button type="button" className="secondary" disabled={!compatibleServer || !data.configured || !!busy} onClick={() => void run('sample')}>Run Sample Review</button>
-              <button type="button" className="secondary" disabled={!compatibleServer || !announcement.trim() || !validation.settings || !!busy}
-                onClick={() => void run('local')}>Run Local Review</button>
-              <button type="submit" className="primary" disabled={!compatibleServer || !data.configured || !announcement.trim() || !validation.settings || !!busy}>Run Review <span aria-hidden="true">→</span></button>
+              <button ref={localReviewButton} type="button" className="secondary" disabled={!canReview} onClick={() => void run('local')}>Run Local Review</button>
+              <button type="submit" className="primary" disabled={!canRunLive || !canReview}>Run Review <span aria-hidden="true">→</span></button>
             </div>
           </div>
         </form>
@@ -378,9 +436,11 @@ function App() {
               <option value="">Entire report</option>{report.findings.map(f => <option key={f.claim.id} value={f.claim.id}>{f.title} · Line {f.claim.line}</option>)}
             </select></label>}
             <div className="chat-messages" aria-live="polite">
-              {!!chat.length && chat.map(({ question, answer }, index) => <div key={index} className="chat-turn">
+              {!!chat.length && chat.map(({ question, answer, fromDeepSeek }, index) => <div key={index} className="chat-turn">
                 <p className="bubble question">{question}</p>
-                <div className="bubble response"><p>{answer.text}</p>
+                <div className="bubble response">
+                  {fromDeepSeek && <span className="chat-model">DeepSeek</span>}
+                  <p className="chat-answer">{answer.text}</p>
                   {answer.links?.map(link => <button key={link.reportId + link.findingId} className="text-link" onClick={() => setEvidence(link)}>{link.label} ↗</button>)}
                   {!readOnly && answer.choices?.map(item => <button key={item.id} className="text-link" disabled={!!busy} onClick={() => { setScope(item.id); ask(question, item.id) }}>{item.label} →</button>)}
                   {!readOnly && answer.action && <button className="secondary" disabled={!!busy} onClick={() => {
@@ -397,27 +457,21 @@ function App() {
             {!readOnly && <div className="chat-compose">
               <div className="quick-actions">{['What still needs attention?', report.findings.some(f => f.available !== undefined) ? 'Where did the token total come from?' : 'Show me the evidence.',
                 ...(previous ? ['What changed?'] : [])].map(text => <button key={text} className="quick-button" disabled={!!busy} onClick={() => ask(text)}>{text}</button>)}</div>
-              <form onSubmit={event => { event.preventDefault(); ask(question) }}>
+              {busy === deepSeekPending && <p className="chat-status" role="status"><span className="spinner" />{busy}</p>}
+              <form className={canAskDeepSeek ? 'chat-form-with-model' : undefined} onSubmit={event => { event.preventDefault(); ask(question) }}>
                 <input ref={chatField} aria-label="Ask about the report" placeholder="Ask about this report…" value={question} maxLength={500} disabled={!!busy}
                   onChange={event => setQuestion(event.target.value)} />
-                <button className="primary" disabled={!question.trim() || !!busy} aria-label="Send question">↑</button>
+                {canAskDeepSeek ? <div className="actions">
+                  <button className="secondary" disabled={!question.trim() || !!busy}>Ask locally</button>
+                  <button type="button" className="primary" disabled={!question.trim() || !!busy} onClick={() => void askDeepSeek()}>Ask DeepSeek</button>
+                </div> : <button className="primary" disabled={!question.trim() || !!busy} aria-label="Send question">↑</button>}
               </form>
+              {canAskDeepSeek && <p className="chat-status">Ask DeepSeek sends the question and checked report evidence to DeepSeek.</p>}
             </div>}
           </aside>
         </div>
       </>}
     </main>
-    {view === 'draft' && samplePreview && data && <Dialog title="Sample review materials" close={() => setSamplePreview(false)}>
-      <div className="dialog-body">
-        <ReviewMaterials announcement={data.exampleAnnouncement} settings={data.exampleSettings} />
-        <p>{compatibleServer && data.configured ? 'Live review sends this sample announcement to DeepSeek.' :
-          'The sample materials are available here. A configured live review is required to run the sample.'}</p>
-        <div className="actions">
-          <button className="secondary" onClick={() => setSamplePreview(false)}>Close preview</button>
-          <button className="primary" disabled={!compatibleServer || !data.configured || !!busy} onClick={() => void run('sample')}>Run Sample Review</button>
-        </div>
-      </div>
-    </Dialog>}
     {evidence && selectedEvidence && evidenceFinding && <Dialog title="Finding evidence" close={() => setEvidence(undefined)}>
       <div className="dialog-body">
         <p className="eyebrow">{modeLabel[selectedEvidence.mode]} · Settings {selectedEvidence.settings.version} · Report {selectedEvidence.number}</p>
@@ -425,9 +479,9 @@ function App() {
         <h4>Announcement · Line {evidenceFinding.claim.line}</h4><blockquote>{evidenceFinding.claim.quote}</blockquote>
         {evidenceFinding.condition && <><h4>Unverified condition · Line {evidenceFinding.condition.line}</h4>
           <blockquote>{evidenceFinding.condition.quote}</blockquote></>}
+        {!!evidenceFinding.math && <><h4>Calculation</h4><code>{evidenceFinding.math}</code></>}
         <h4>Settings · {selectedEvidence.template}</h4>
         <dl className="field-list">{evidenceFinding.fields.map(field => <div key={field}><dt>/{field}</dt><dd>{displayedSetting(selectedEvidence.settings, field)}</dd></div>)}</dl>
-        {!!evidenceFinding.math && <><h4>Calculation</h4><code>{evidenceFinding.math}</code></>}
         {((evidenceFinding.fields.includes('timezone') && evidenceFinding.claim.kind !== 'reachability' && selectedEvidence.answers.announcementZone) ||
           (evidenceFinding.fields.includes('free_sources_complete') && selectedEvidence.answers.freeSources)) && <><h4>Reviewer confirmation</h4>
           <ul>{Object.entries(selectedEvidence.answers).filter(([kind]) =>

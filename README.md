@@ -36,21 +36,23 @@ Expand **Materials used in this review** to see the announcement and settings fo
 
 | Entry point | Materials | How it runs |
 | --- | --- | --- |
-| **Run Local Review** | Your announcement and settings | Local rules check supported wording. |
-| **Run Review** | Your announcement and settings | DeepSeek proposes announcement claims, then EventCheck verifies them locally. |
-| **Run Sample Review** | Built-in Starfarer materials | Runs a new live review. Use **Preview Sample Materials** to read both inputs first. |
+| **Load editable sample** | Built-in Starfarer announcement and settings | Fills an empty draft with materials you can view, edit, and review. |
+| **Run Local Review** | Current draft | Local rules check supported wording without an API key. |
+| **Run Review** | Current draft | With an API key, DeepSeek proposes announcement claims, then EventCheck verifies them locally. |
 
-To submit your own materials, paste an English announcement and JSON settings or use **Upload TXT** and **Upload JSON**. **Download Example JSON** provides a starting point and **Settings field reference** lists the supported fields. `event_id` and `version` are required. For a first local run, use the Starfarer pair. [Starfarer announcement](examples/starfarer-announcement.txt) · [v1 settings](examples/starfarer-settings-v1.json)
+For a first local run, choose **Load editable sample** on an empty draft. Once the settings pass validation, select **Review** in the progress bar to jump to **Run Local Review** and **Run Review**.
 
-### Enable live reviews
+To submit your own materials, paste an English announcement and JSON settings or use **Upload TXT** and **Upload JSON**. **Download Example JSON** provides a starting point and **Settings field reference** lists the supported fields. `event_id` and `version` are required. [Starfarer announcement](examples/starfarer-announcement.txt) · [v1 settings](examples/starfarer-settings-v1.json)
+
+### Enable live reviews and DeepSeek report questions
 
 On Windows, run `pnpm configure:key` and enter your DeepSeek API key at the masked prompt. You can also copy `.env.example` to `.env` and set `DEEPSEEK_API_KEY` with a local editor. Restart the workbench after editing the file. The default model is `deepseek-flash`. Set `DEEPSEEK_MODEL` in `.env` to use another compatible model. [DeepSeek API keys](https://platform.deepseek.com/api_keys)
 
-Live reviews send the line-numbered announcement and extraction instructions to DeepSeek. Settings, clarification answers, version comparisons, report chat, and price previews are processed locally. Git ignores `.env`. Use synthetic or approved announcement text for live reviews. [DeepSeek Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/)
+Live reviews send the line-numbered announcement and extraction instructions to DeepSeek. EventCheck verifies claims, processes clarifications, compares versions, and calculates price previews locally. Git ignores `.env`. Use synthetic or approved announcement text for live reviews. [DeepSeek Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/)
 
 ## Read and revise a report
 
-Open **View evidence** to see the source sentence, settings fields, and calculation. **Needs Confirmation** identifies a question that needs a reviewer answer. **Coverage gaps** lists wording the verifier could not check. Use **Ask EventCheck** for questions such as `What changed?` or `Where did the 42 come from?`.
+Open **View evidence** to see the source sentence, calculation when available, and related settings fields. **Needs Confirmation** identifies a question that needs a reviewer answer. **Coverage gaps** lists wording the verifier could not check.
 
 - **Preview Price at 42** shows the hypothetical impact of the price change using the current report. Both revision actions are available at the bottom of the preview.
 - **Edit Current Materials** pre-fills the actual announcement and settings from the current report. Edit either input or both, then click **Recheck changes**.
@@ -59,6 +61,14 @@ Open **View evidence** to see the source sentence, settings fields, and calculat
 A successful recheck creates a new report and compares it with the preceding report for the same event. A settings-only change rechecks affected claims. Changed announcements are extracted again using the review's local or live mode. Earlier conflicts without a verified match retain links to their original evidence.
 
 Use **History** to revisit earlier reports, **Copy QA Summary** to share a text summary, and **Download QA Report** to save a self-contained HTML snapshot for offline viewing. The export includes the evidence used in the comparison, calculations, reviewer confirmations, and coverage gaps. [QA report walkthrough and HTML examples](examples/qa-workflow.md)
+
+### Ask EventCheck
+
+Open the current report and use **Scope** to select the entire report or one finding. Quick questions and **Ask locally** run in your browser. Try `Where did the 42 come from?` or, after a recheck, `What changed?`.
+
+With a DeepSeek API key configured, **Ask DeepSeek** accepts natural-language questions in English or Chinese. Try `每天都完成任务，为什么还是换不到奖励？` on the Starfarer sample. The answer includes links to the cited findings when available. EventCheck falls back to a local reply if the model call fails.
+
+**Ask DeepSeek** sends the question and checked report evidence, including quoted announcement text and relevant settings values, to DeepSeek. A follow-up may include the previous question sent through DeepSeek in the same scope. Use synthetic materials or materials approved for sharing with DeepSeek.
 
 ## Supported checks
 
@@ -70,6 +80,6 @@ EventCheck verifies the model's quotation against a complete source sentence. Lo
 
 ## Verification
 
-Run `pnpm test` for the rule, evidence, and report workflow regression suite. Run `pnpm build` for TypeScript and production build checks. The recorded demo includes the initial sample, the settings recheck, and a local announcement recheck for a reproducible walkthrough.
+Run `pnpm test` for the rule, evidence, report workflow, and report chat regression suite. Run `pnpm build` for TypeScript and production build checks. The recorded demo includes the initial sample, the settings recheck, and a local announcement recheck for a reproducible walkthrough.
 
 With the local key configured, run `pnpm evaluate tmp/eventcheck-acceptance.json` to send the original 20 synthetic announcements through the same live API route as the workbench. Pass an optional second path for the [expanded cases](evaluation/expanded-cases.json) or [separate check cases](evaluation/holdout-cases.json). The output includes case-level results and evidence. See the [acceptance results](evaluation/README.md) for the baseline, retest, and scoring method.
